@@ -218,3 +218,87 @@ function animateWave(){
  source.src='assets/wave.png'
 }
 animateWave()
+
+function setupMotion(){
+ gsap.registerPlugin(ScrollTrigger)
+ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+  const lenis=new Lenis({lerp:.115,anchors:true,prevent:el=>el.tagName==='DIALOG'})
+  const tick=t=>lenis.raf(t*1000)
+  gsap.ticker.add(tick)
+  lenis.on('scroll',ScrollTrigger.update)
+  const layers=gsap.utils.toArray('.product').map(section=>{
+   const layer=document.createElement('div')
+   layer.className='motion-layer'
+   const anchor=document.createElement('div')
+   anchor.id=section.id
+   section.classList.add('slide-'+section.id)
+   section.removeAttribute('id')
+   section.before(anchor,layer)
+   layer.append(section)
+   return layer
+  })
+  function measure(){
+   for(const layer of layers)layer.style.setProperty('--pin',Math.min(0,innerHeight-layer.offsetHeight)+'px')
+  }
+  measure()
+  ScrollTrigger.addEventListener('refreshInit',measure)
+  layers.slice(0,-1).forEach((layer,i)=>{
+   const next=layers[i+1].previousElementSibling
+   gsap.to(layer.firstElementChild,{
+    scale:.7,rotationX:40,rotationZ:i?2:-2,ease:'power1.in',
+    scrollTrigger:{trigger:next,start:()=> 'top '+Math.min(innerHeight,layer.offsetHeight)+'px',
+     end:'top top',scrub:true,invalidateOnRefresh:true}
+   })
+  })
+  gsap.utils.toArray('.divider').forEach(line=>{
+   const distance=()=>line.clientWidth*.4341
+   gsap.timeline({scrollTrigger:{trigger:line,start:'center bottom',end:'center 30%',scrub:true,invalidateOnRefresh:true}})
+    .to(line,{'--travel':()=>distance()+'px','--round':'0%',duration:1,ease:'power2.inOut'},0)
+    .to(line,{'--size':1.55,duration:.5,repeat:1,yoyo:true,ease:'sine.inOut'},0)
+    .to(line,{'--receive':0,duration:.3,ease:'sine.inOut'},.45)
+    .set(line,{'--travel':'0px','--size':0,'--round':'50%','--receive':1},1)
+    .to(line,{'--size':1,duration:.25,ease:'sine.out'},1)
+  })
+  const masks=gsap.utils.toArray('#security h2,#cases h2,#steps h2').map((title,i)=>{
+   const id='signal-'+i
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   svg.style.cssText='position:absolute;width:0;height:0'
+   svg.setAttribute('aria-hidden','true')
+   svg.innerHTML='<defs><clipPath id="'+id+'"><path/></clipPath></defs>'
+   document.body.append(svg)
+   const path=svg.querySelector('path')
+   function paint({progress:p}){
+    if(p===1){title.style.clipPath='';return}
+    const step=12,w=title.clientWidth,h=title.clientHeight
+    let d='M0 0'
+    for(let x=0;x<w+step;x+=step){
+     const t=gsap.utils.clamp(0,1,(p*1.28-x/w)/.28)
+     if(!t)break
+     const r=9*t*t*(3-2*t)
+     if(t===1){d='M-10 -10H'+(x+6)+'V'+(h+10)+'H-10Z';continue}
+     for(let y=0;y<h+step;y+=step)d+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+2*r+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0'
+    }
+    path.setAttribute('d',d)
+    title.style.clipPath='url(#'+id+')'
+   }
+   ScrollTrigger.create({trigger:title,start:'top 96%',end:'top 73%',onUpdate:paint,onRefresh:paint})
+   return ()=>{svg.remove();title.style.clipPath=''}
+  })
+  ScrollTrigger.refresh()
+  return ()=>{
+   gsap.ticker.remove(tick)
+   lenis.destroy()
+   ScrollTrigger.removeEventListener('refreshInit',measure)
+   layers.forEach(layer=>{
+    const section=layer.firstElementChild
+    const anchor=layer.previousElementSibling
+    section.id=anchor.id
+    section.classList.remove('slide-'+section.id)
+    anchor.remove()
+    layer.replaceWith(section)
+   })
+   masks.forEach(clear=>clear())
+  }
+ })
+}
+if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()

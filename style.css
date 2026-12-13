@@ -61,13 +61,13 @@ aside a{display:block;padding:10px}
 #about i{display:block;margin:160px auto 0;width:99px;height:20px;background:#242424;border-radius:20px;padding:8px 12px}
 #about i:after{content:'';display:block;height:4px;background:linear-gradient(90deg,#666 20%,white 20% 35%,#666 35%)}
 .product{text-align:center;height:800px;padding-bottom:48px;background-size:cover}
-#p1{background-image:url(assets/bg1.svg)}
-#p2{background-image:url(assets/bg2.svg)}
-#p3{background-image:url(assets/bg3.svg);height:843px}
+ :is(section#p1,.slide-p1){background-image:url(assets/bg1.svg)}
+ :is(section#p2,.slide-p2){background-image:url(assets/bg2.svg)}
+ :is(section#p3,.slide-p3){background-image:url(assets/bg3.svg);height:843px}
 .dots{position:absolute;right:8px;top:8px;display:flex;flex-wrap:wrap;width:84px;gap:4px;justify-content:flex-end}
 .dots i{width:40px;height:40px;background:var(--purple);border-radius:100%}
-#p2 i{background:var(--yellow)}
-#p3 i{opacity:.6}
+ :is(section#p2,.slide-p2) i{background:var(--yellow)}
+ :is(section#p3,.slide-p3) i{opacity:.6}
 .product h2{text-align:left;margin-bottom:48px}
 .product em{float:right;font:300 100px/100px Onest,Arial;letter-spacing:-1px;color:#ffffff1a}
 .caption{height:172px;text-align:left;display:flex;border-top:1px solid var(--line);position:relative}
@@ -77,7 +77,7 @@ aside a{display:block;padding:10px}
 .caption p{border-left:1px solid var(--line)}
 strong{color:white;font-weight:400}
 .cards{justify-content:center}
-#p3 .cards{margin-top:43px}
+ :is(section#p3,.slide-p3) .cards{margin-top:43px}
 .card,.benefits button{background:#ffffff08;position:relative;flex:none;width:232px;height:232px;padding:92px 16px 16px;border-radius:8px;display:flex;flex-direction:column;gap:8px;letter-spacing:-.03em}
 .card:hover,.benefits button:hover,.news:hover,.story:hover{opacity:1;background-color:#ffffff17;transform:translateY(-3px)}
 .card p,.benefits p,.story p{font-size:16px;line-height:20px;letter-spacing:-.03em}
@@ -288,8 +288,8 @@ small,.docs button,.legal small{font:500 12px/16px 'IBM Plex Mono',monospace;let
 .caption small:before{content:'';width:12px;height:12px;background:white;margin-top:4px}
 .caption p,.caption strong,.card span,.benefits span,#contact form>p{font-weight:500}
 .caption p,#security>p,form>p,li p{letter-spacing:-.01em}
-#p3 .caption{height:215px}
-#p3 .cards{margin-top:0}
+ :is(section#p3,.slide-p3) .caption{height:215px}
+ :is(section#p3,.slide-p3) .cards{margin-top:0}
 .product .card{padding-bottom:40px}
 #security .action{min-width:267px}
 #security .card{padding-top:100px}
@@ -346,7 +346,7 @@ form .row button:after{right:16px}
 }
 @media(max-width:1280px){
  li.active h3:before{left:-58px}
- #p3 .caption{height:208px}
+  :is(section#p3,.slide-p3) .caption{height:208px}
  #security .card{padding-top:68px}
  .hero .row .white{padding-inline:12px}
  .story>span{width:100%}
@@ -355,3 +355,10 @@ form .row button:after{right:16px}
  #cases .row p{width:310px}
  form .row button{font-size:15px;padding-left:18px}
 }
+
+html.lenis{scroll-behavior:auto}
+.motion-layer{position:sticky;top:var(--pin);perspective:1600px}
+.motion-layer .product{background-color:#090909}
+.divider:before{transform:translateX(var(--travel,0px)) scale(var(--size,1));border-radius:var(--round,50%)}
+.divider:after{transform:scale(var(--receive,1))}
+.divider{--travel:0px;--size:1;--round:50%;--receive:1}
