@@ -360,12 +360,9 @@ html.lenis{scroll-behavior:auto}
 .motion-layer{position:sticky;top:var(--pin);perspective:250vw}
 .motion-layer .product{background-color:#090909;min-height:max(800px,100vh);transform-origin:50% 10%;padding-top:max(100px,calc(50vh - 300px))}
 .motion-layer .slide-p3{min-height:max(843px,100vh);padding-top:max(100px,calc(50vh - 321px))}
-.letter-dots{position:absolute;pointer-events:none;z-index:1}
-.step-title{position:sticky;top:min(100px,11vh)}
-.step-intro .step-title h2{position:static}
-.divider:before{transform:translateX(var(--travel,0px)) scale(var(--size,1));border-radius:var(--round,50%)}
-.divider:after{transform:translateX(calc(-1 * var(--travel))) scale(var(--receive,1));border-radius:calc(50% - var(--round))}
-.divider{--travel:0px;--size:1;--round:50%;--receive:1}
+.divider{--spread:1;--distance:calc(16px + (21.7% - 16px)*var(--spread))}
+.divider:before{left:calc(50% - 8px - var(--distance));border-radius:50%}
+.divider:after{left:calc(50% - 8px + var(--distance))}
 
 #home{height:100vh;background-size:100% 112.57%;background-position:center top}
 #home:before{top:47.16%;height:2.16%}
@@ -394,3 +391,6 @@ html.lenis{scroll-behavior:auto}
 
 .pixel-edge.ready canvas{height:calc(100% + 1px)}
 #cases+.pixel-edge.ready canvas{top:-1px}
+
+.signal-char{position:relative}
+.signal-char canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:visible;pointer-events:none}

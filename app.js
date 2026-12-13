@@ -50,6 +50,7 @@ $('#cases .track').innerHTML = stories.map((s,i)=>{
 // Show the next slide at the right edge, without adding a duplicate tab stop.
 function addPeek(track){
  const peek=track.firstElementChild.cloneNode(true)
+ peek.querySelectorAll('.signal-text').forEach(group=>group.replaceWith(group.textContent))
  peek.inert=true
  peek.classList.add('peek')
  track.append(peek)
@@ -146,6 +147,10 @@ function show(title,text,cta=false){
  $('dialog p').innerText=text
  $('dialog a').hidden=!cta
  dialog.showModal()
+ if(window.gsap&&window.ScrollTrigger&&!reduced.matches){
+  const reset=dotTitle($('dialog h3'))
+  dialog.addEventListener('close',reset,{once:true})
+ }
 }
 document.addEventListener('click',e=>{
  document.querySelectorAll('details').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.open=false})
@@ -266,23 +271,26 @@ function pixelEdge(img){
   for(let i=0;i<24;i++){
    const x=Math.max(0,Math.round(719.5+(i-12)*61.44))
    const w=Math.min(1440,Math.round(719.5+(i-11)*61.44))-x
-   // A stationary stepped contour travels with the page. Only individual
-   // cells switch state, so scrolling backwards reproduces each frame.
-   const edge=[3,3,2,4,2,3,3,3,4,3,2,4,4,3,4,3,3,3,3,2,3,4,2,3][i]
+   // A column grows by one cell at a time, anchored at the lower edge.
+   const lag=((i*7)%13)/13
+   const rise=gsap.utils.clamp(0,1,(frame/120-.22*lag)/.78)*5
    for(let row=0;row<5;row++){
-    const depth=reverse?4-row:row
-    const base=grid[row][i]
-    const slot=(i*17+depth*7)%23
-    const pulse=(Math.floor(frame/6)+slot)%11
-    let tile=base
-    if(tile==='.'&&depth>=edge)tile='Y'
-    if(base!=='.'&&depth<4&&pulse<3){
-     const accent=base.toUpperCase()==='Y'?'V':'Y'
-     tile=base===base.toLowerCase()?accent.toLowerCase():accent
+    const tile=grid[row][i]
+    const fraction=gsap.utils.clamp(0,1,rise-(4-row))
+    if(reverse){
+     ctx.fillStyle='#ffb200'
+     ctx.fillRect(x,Math.round(row*h/5),w,Math.round((row+1)*h/5)-Math.round(row*h/5))
     }
-    if(tile==='.')continue
+    if(!fraction)continue
     const y=Math.round(row*h/5)
     const height=Math.round((row+1)*h/5)-y
+    const amount=Math.round(height*fraction)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x,y+height-amount,w,amount)
+    ctx.clip()
+    ctx.clearRect(x,y,w,height)
+    if(tile==='.'){ctx.restore();continue}
     ctx.fillStyle=tile.toUpperCase()==='Y'?'#ffb200':'#7d66fe'
     if(tile===tile.toUpperCase())ctx.fillRect(x,y,w,height)
     else{
@@ -290,11 +298,12 @@ function pixelEdge(img){
      ctx.arc(719.5+(i-11.5)*61.44,y+height/2,30.72,0,Math.PI*2)
      ctx.fill()
     }
+    ctx.restore()
    }
   }
   wrap.classList.add('ready')
  }
- const trigger=ScrollTrigger.create({trigger:wrap,start:'top bottom',end:'bottom top',onUpdate:render,onRefresh:render})
+ const trigger=ScrollTrigger.create({trigger:wrap,start:'bottom bottom',end:'bottom 54%',onUpdate:render,onRefresh:render})
  const ready=()=>render(trigger)
  img.addEventListener('load',ready)
  ready()
@@ -302,106 +311,135 @@ function pixelEdge(img){
 }
 
 
-// Preserve text metrics. The overlay uses the browser's actual glyph positions.
-function dotTitle(title,index){
- const ns='http://www.w3.org/2000/svg'
- const svg=document.createElementNS(ns,'svg')
- const id='letters-'+index
- svg.style.cssText='position:absolute;width:0;height:0'
- svg.setAttribute('aria-hidden','true')
- svg.innerHTML='<defs><clipPath id="'+id+'"><path/></clipPath></defs>'
- document.body.append(svg)
- const mask=svg.querySelector('path')
- const dots=document.createElement('canvas')
- dots.className='letter-dots'
- dots.setAttribute('aria-hidden','true')
- const sticky=title.closest('.step-rail')
- if(sticky){
-  const anchor=document.createElement('div')
-  anchor.className='step-title'
-  title.before(anchor)
-  anchor.append(title)
- }
- title.after(dots)
- const ctx=dots.getContext('2d')
- const clock={time:0}
- let letters=[],duration=1,ink
- function measure(){
-  const box=title.getBoundingClientRect()
-  const parent=dots.offsetParent.getBoundingClientRect()
-  dots.style.left=box.left-parent.left+'px'
-  dots.style.top=box.top-parent.top+'px'
-  const ratio=Math.min(2,window.devicePixelRatio||1)
-  dots.width=Math.ceil(box.width*ratio)
-  dots.height=Math.ceil(box.height*ratio)
-  dots.style.width=box.width+'px'
-  dots.style.height=box.height+'px'
-  ctx.setTransform(ratio,0,0,ratio,0,0)
-  ink=getComputedStyle(title).color
-  const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT)
-  const range=new Range()
-  letters=[]
-  while(walker.nextNode()){
-   const node=walker.currentNode
-   for(let j=0;j<node.length;j++){
-    if(/\s/.test(node.data[j]))continue
-    range.setStart(node,j)
-    range.setEnd(node,j+1)
-    const r=range.getBoundingClientRect()
-    letters.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height})
+
+// Precompute a repeatable subdivision sequence for each glyph size.
+function glyphFrames(cols,rows,depth,seed){
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function pack(limit){
+  const cells=new Set(),out=[]
+  for(let size=limit;size;size--)
+   for(let y=0;y<=rows-size;y++)for(let x=0;x<=cols-size;x++){
+    const ids=[]
+    for(let b=0;b<size;b++)for(let a=0;a<size;a++)ids.push((y+b)*cols+x+a)
+    if(ids.some(id=>cells.has(id)))continue
+    ids.forEach(id=>cells.add(id))
+    if(random()<.63||!out.length)out.push([x,y,size])
    }
+  return out
+ }
+ const big=pack(4)
+ let parts=pack(2)
+ const frames=[big,big,parts]
+ for(let frame=1;frame<3*depth;frame++){
+  parts=parts.flatMap(([x,y,d])=>{
+   if(d<=2**(2-depth)||random()>.32)return [[x,y,d]]
+   const half=d/2
+   return [[x,y,half],[x+half,y,half],[x,y+half,half],[x+half,y+half,half]].filter((_,i)=>!i||random()>.28)
+  })
+  frames.push(parts)
+ }
+ return frames
+}
+function dotTitle(title){
+ const originals=[]
+ const chars=[]
+ const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT)
+ while(walker.nextNode())if(!walker.currentNode.parentElement.closest('em'))originals.push(walker.currentNode)
+ for(const node of originals){
+  const group=document.createElement('span')
+  group.className='signal-text'
+  group.setAttribute('aria-label',node.data)
+  for(const char of node.data){
+   if(/\s/.test(char)){group.append(char);continue}
+   const el=document.createElement('span')
+   el.className='signal-char'
+   el.setAttribute('aria-hidden','true')
+   el.textContent=char
+   group.append(el)
+   chars.push({el,char,frame:-2})
   }
-  const delay=Math.min(.032,.929/Math.max(1,letters.length-1))
-  letters.forEach((g,i)=>g.start=delay*i)
-  duration=letters.at(-1).start+.18
+  node.replaceWith(group)
+ }
+ if(!chars.length)return ()=>{}
+ const timer={t:0}
+ const pen=document.createElement('canvas').getContext('2d')
+ const delay=Math.min(.03214,.929/Math.max(1,chars.length-1))
+ let duration=0
+ function measure(){
+  const style=getComputedStyle(title)
+  pen.font=style.fontWeight+' '+style.fontSize+' '+style.fontFamily
+  const cap=pen.measureText('H').actualBoundingBoxAscent||parseFloat(style.fontSize)*.72
+  const unit=cap/4
+  let depth=1
+  while(depth<4&&unit*2/2**depth>=6)depth++
+  duration=0
+  chars.forEach((g,i)=>{
+   const m=pen.measureText(g.char)
+   const w=Math.max(1,Math.round((m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/unit))
+   const h=Math.max(1,Math.round((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/unit))
+   g.frames=glyphFrames(w,h,depth,(i+1)*7919+g.char.codePointAt(0))
+   g.start=i*delay+((i*17)%23)*.00092
+   g.step=.035714*(.62+((i*13+7)%31)/40)
+   g.width=unit*w
+   g.height=unit*h
+   g.unit=unit
+   g.color=style.color
+   g.frame=-2
+   duration=Math.max(duration,g.start+g.frames.length*g.step)
+  })
   paint()
  }
  function paint(){
-  const time=clock.time*duration
-  ctx.clearRect(0,0,dots.width,dots.height)
-  if(clock.time>=1){
-   title.style.clipPath=''
-   return
-  }
-  let d='M0 0'
-  ctx.fillStyle=ink
-  letters.forEach(({x,y,w,h,start},i)=>{
-   const age=time-start
-   if(age<0||!clock.time)return
-   if(age>=.18){
-    d+='M'+(x-1)+' '+y+'h'+(w+2)+'v'+h+'h-'+(w+2)+'Z'
-    return
+  for(const g of chars){
+   const frame=timer.t<=0?-1:timer.t>=1?g.frames.length:Math.min(g.frames.length,Math.max(-1,Math.floor((timer.t*duration-g.start)/g.step)))
+   if(frame===g.frame)continue
+   g.frame=frame
+   const complete=timer.t===1||frame===g.frames.length
+   g.el.style.visibility=complete?'':'hidden'
+   if(complete||frame<0){
+    g.canvas?.remove()
+    g.canvas=null
+    continue
    }
-   const frame=Math.floor(age/.036)
-   const rows=[1,1,2,4,6][frame]||6
-   const cols=Math.max(1,Math.round(rows*w/(h*.57)))
-   const dx=w/cols,dy=h*.57/rows
-   const radius=Math.min(dx,dy)*.44
+   if(!g.canvas){
+    const c=g.canvas=document.createElement('canvas')
+    c.width=Math.ceil(2*g.width)
+    c.height=Math.ceil(2*g.height)
+    c.style.width=g.width+'px'
+    c.style.height=g.height+'px'
+    g.el.append(c)
+   }
+   const ctx=g.canvas.getContext('2d')
+   ctx.clearRect(0,0,g.canvas.width,g.canvas.height)
+   ctx.fillStyle=g.color
    ctx.beginPath()
-   for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){
-    if(rows>1&&(a*3+b*7+i)%5===0)continue
-    const cx=x+(a+.5)*dx,cy=y+h*.21+(b+.5)*dy
-    ctx.moveTo(cx+radius,cy)
-    ctx.arc(cx,cy,radius,0,2*Math.PI)
+   for(const [x,y,size] of g.frames[frame]){
+    const r=size*g.unit,cx=x*2*g.unit+r,cy=y*2*g.unit+r
+    ctx.moveTo(cx+r,cy)
+    ctx.arc(cx,cy,r,0,Math.PI*2)
    }
    ctx.fill()
-  })
-  mask.setAttribute('d',d)
-  title.style.clipPath='url(#'+id+')'
+  }
  }
  measure()
- const tween=gsap.to(clock,{time:1,duration,ease:'none',paused:true,onUpdate:paint})
- const rail=title.closest('.step-rail')
- ScrollTrigger.create({trigger:rail||title,start:'top 80%',end:'bottom top',
-  onEnter:()=>tween.play(),onLeave:()=>tween.progress(1).pause(),
-  onEnterBack:()=>tween.progress(1).pause(),onLeaveBack:()=>tween.reverse(),
-  onRefresh:self=>{
-   measure()
-   if(self.progress===1)tween.progress(1).pause()
-   else if(self.progress>0)tween.play()
-   else tween.progress(0).pause()
-  }})
- return ()=>{dots.remove();svg.remove();title.style.clipPath='';if(sticky)title.parentElement.replaceWith(title)}
+ const tween=gsap.to(timer,{t:1,duration,ease:'none',paused:true,onUpdate:paint})
+ if(title.closest('dialog'))tween.play()
+ else{
+  const hero=title.matches('h1')
+  ScrollTrigger.create({trigger:title.closest('.step-rail')||title,start:hero?'top bottom':'clamp(top 75%)',end:'bottom top',
+   onEnter:()=>tween.play(),onLeave:()=>tween.progress(1).pause(),
+   onEnterBack:()=>tween.progress(1).pause(),onLeaveBack:()=>tween.reverse(),
+   onRefresh:self=>{
+    measure()
+    if(self.progress===1)tween.progress(1).pause()
+    else if(self.progress>0||hero||self.start>=ScrollTrigger.maxScroll(window)&&window.scrollY>=self.start)tween.play()
+    else tween.progress(0).pause()
+   }})
+ }
+ return ()=>{
+  tween.kill()
+  title.querySelectorAll('.signal-text').forEach(group=>group.replaceWith(group.textContent))
+ }
 }
 
 function setupMotion(){
@@ -442,13 +480,10 @@ function setupMotion(){
 
   })
   gsap.utils.toArray('.divider').forEach(line=>{
-   const distance=()=>line.clientWidth*.4341
-   gsap.timeline({scrollTrigger:{trigger:line,start:'center bottom',end:'center 30%',scrub:true,invalidateOnRefresh:true}})
-    .to(line,{'--travel':()=>distance()+'px','--round':'0%',duration:1,ease:'power2.inOut'},0)
-    .to(line,{'--size':1.55,duration:.5,repeat:1,yoyo:true,ease:'sine.inOut'},0)
-    .to(line,{'--receive':.55,duration:.5,repeat:1,yoyo:true,ease:'sine.inOut'},0)
+   gsap.fromTo(line,{'--spread':0},{'--spread':1,ease:'sine.inOut',
+    scrollTrigger:{trigger:line,start:'center 88%',end:'center 32%',scrub:true}})
   })
-  const masks=gsap.utils.toArray('#security h2,#cases h2,#steps h2').map(dotTitle)
+  const masks=gsap.utils.toArray('main h1,main h2,main h3').filter(t=>!t.closest('.peek')).map(dotTitle)
   ScrollTrigger.refresh()
   highlight()
   return ()=>{
