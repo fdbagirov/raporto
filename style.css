@@ -357,10 +357,14 @@ form .row button:after{right:16px}
 }
 
 html.lenis{scroll-behavior:auto}
-.motion-layer{position:sticky;top:var(--pin);perspective:1600px}
-.motion-layer .product{background-color:#090909}
+.motion-layer{position:sticky;top:var(--pin);perspective:250vw}
+.motion-layer .product{background-color:#090909;min-height:max(800px,100vh);transform-origin:50% 10%;padding-top:max(100px,calc(50vh - 300px))}
+.motion-layer .slide-p3{min-height:max(843px,100vh);padding-top:max(100px,calc(50vh - 321px))}
+.letter-dots{position:absolute;pointer-events:none;z-index:1}
+.step-title{position:sticky;top:min(100px,11vh)}
+.step-intro .step-title h2{position:static}
 .divider:before{transform:translateX(var(--travel,0px)) scale(var(--size,1));border-radius:var(--round,50%)}
-.divider:after{transform:scale(var(--receive,1))}
+.divider:after{transform:translateX(calc(-1 * var(--travel))) scale(var(--receive,1));border-radius:calc(50% - var(--round))}
 .divider{--travel:0px;--size:1;--round:50%;--receive:1}
 
 #home{height:100vh;background-size:100% 112.57%;background-position:center top}
@@ -387,3 +391,6 @@ html.lenis{scroll-behavior:auto}
 #steps li p{color:inherit}
 #steps li:before{transition:background-color .2s,border-radius .2s,color .2s}
 @media(prefers-reduced-motion:reduce){.step-intro h2,.step-intro .docs{position:static}#steps li{opacity:1}}
+
+.pixel-edge.ready canvas{height:calc(100% + 1px)}
+#cases+.pixel-edge.ready canvas{top:-1px}

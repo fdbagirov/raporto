@@ -266,12 +266,20 @@ function pixelEdge(img){
   for(let i=0;i<24;i++){
    const x=Math.max(0,Math.round(719.5+(i-12)*61.44))
    const w=Math.min(1440,Math.round(719.5+(i-11)*61.44))-x
-   const phase=(i*7%13)/13
-   const local=gsap.utils.clamp(0,1,(frame/120-phase*.23)/.77)
-   const shift=Math.round((1-2*local)*(1+i%2))
+   // A stationary stepped contour travels with the page. Only individual
+   // cells switch state, so scrolling backwards reproduces each frame.
+   const edge=[3,3,2,4,2,3,3,3,4,3,2,4,4,3,4,3,3,3,3,2,3,4,2,3][i]
    for(let row=0;row<5;row++){
-    const source=row-shift
-    const tile=grid[source]?.[i]??((reverse?source<0:source>=5)?'Y':'.')
+    const depth=reverse?4-row:row
+    const base=grid[row][i]
+    const slot=(i*17+depth*7)%23
+    const pulse=(Math.floor(frame/6)+slot)%11
+    let tile=base
+    if(tile==='.'&&depth>=edge)tile='Y'
+    if(base!=='.'&&depth<4&&pulse<3){
+     const accent=base.toUpperCase()==='Y'?'V':'Y'
+     tile=base===base.toLowerCase()?accent.toLowerCase():accent
+    }
     if(tile==='.')continue
     const y=Math.round(row*h/5)
     const height=Math.round((row+1)*h/5)-y
@@ -291,6 +299,109 @@ function pixelEdge(img){
  img.addEventListener('load',ready)
  ready()
  return ()=>{img.removeEventListener('load',ready);wrap.replaceWith(img)}
+}
+
+
+// Preserve text metrics. The overlay uses the browser's actual glyph positions.
+function dotTitle(title,index){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg')
+ const id='letters-'+index
+ svg.style.cssText='position:absolute;width:0;height:0'
+ svg.setAttribute('aria-hidden','true')
+ svg.innerHTML='<defs><clipPath id="'+id+'"><path/></clipPath></defs>'
+ document.body.append(svg)
+ const mask=svg.querySelector('path')
+ const dots=document.createElement('canvas')
+ dots.className='letter-dots'
+ dots.setAttribute('aria-hidden','true')
+ const sticky=title.closest('.step-rail')
+ if(sticky){
+  const anchor=document.createElement('div')
+  anchor.className='step-title'
+  title.before(anchor)
+  anchor.append(title)
+ }
+ title.after(dots)
+ const ctx=dots.getContext('2d')
+ const clock={time:0}
+ let letters=[],duration=1,ink
+ function measure(){
+  const box=title.getBoundingClientRect()
+  const parent=dots.offsetParent.getBoundingClientRect()
+  dots.style.left=box.left-parent.left+'px'
+  dots.style.top=box.top-parent.top+'px'
+  const ratio=Math.min(2,window.devicePixelRatio||1)
+  dots.width=Math.ceil(box.width*ratio)
+  dots.height=Math.ceil(box.height*ratio)
+  dots.style.width=box.width+'px'
+  dots.style.height=box.height+'px'
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  ink=getComputedStyle(title).color
+  const walker=document.createTreeWalker(title,NodeFilter.SHOW_TEXT)
+  const range=new Range()
+  letters=[]
+  while(walker.nextNode()){
+   const node=walker.currentNode
+   for(let j=0;j<node.length;j++){
+    if(/\s/.test(node.data[j]))continue
+    range.setStart(node,j)
+    range.setEnd(node,j+1)
+    const r=range.getBoundingClientRect()
+    letters.push({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height})
+   }
+  }
+  const delay=Math.min(.032,.929/Math.max(1,letters.length-1))
+  letters.forEach((g,i)=>g.start=delay*i)
+  duration=letters.at(-1).start+.18
+  paint()
+ }
+ function paint(){
+  const time=clock.time*duration
+  ctx.clearRect(0,0,dots.width,dots.height)
+  if(clock.time>=1){
+   title.style.clipPath=''
+   return
+  }
+  let d='M0 0'
+  ctx.fillStyle=ink
+  letters.forEach(({x,y,w,h,start},i)=>{
+   const age=time-start
+   if(age<0||!clock.time)return
+   if(age>=.18){
+    d+='M'+(x-1)+' '+y+'h'+(w+2)+'v'+h+'h-'+(w+2)+'Z'
+    return
+   }
+   const frame=Math.floor(age/.036)
+   const rows=[1,1,2,4,6][frame]||6
+   const cols=Math.max(1,Math.round(rows*w/(h*.57)))
+   const dx=w/cols,dy=h*.57/rows
+   const radius=Math.min(dx,dy)*.44
+   ctx.beginPath()
+   for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){
+    if(rows>1&&(a*3+b*7+i)%5===0)continue
+    const cx=x+(a+.5)*dx,cy=y+h*.21+(b+.5)*dy
+    ctx.moveTo(cx+radius,cy)
+    ctx.arc(cx,cy,radius,0,2*Math.PI)
+   }
+   ctx.fill()
+  })
+  mask.setAttribute('d',d)
+  title.style.clipPath='url(#'+id+')'
+ }
+ measure()
+ const tween=gsap.to(clock,{time:1,duration,ease:'none',paused:true,onUpdate:paint})
+ const rail=title.closest('.step-rail')
+ ScrollTrigger.create({trigger:rail||title,start:'top 80%',end:'bottom top',
+  onEnter:()=>tween.play(),onLeave:()=>tween.progress(1).pause(),
+  onEnterBack:()=>tween.progress(1).pause(),onLeaveBack:()=>tween.reverse(),
+  onRefresh:self=>{
+   measure()
+   if(self.progress===1)tween.progress(1).pause()
+   else if(self.progress>0)tween.play()
+   else tween.progress(0).pause()
+  }})
+ return ()=>{dots.remove();svg.remove();title.style.clipPath='';if(sticky)title.parentElement.replaceWith(title)}
 }
 
 function setupMotion(){
@@ -326,41 +437,18 @@ function setupMotion(){
     scrollTrigger:{trigger:next,start:()=> 'top '+Math.min(innerHeight,layer.offsetHeight)+'px',
      end:'top top',scrub:true,invalidateOnRefresh:true}
    })
+   gsap.to(layer.firstElementChild,{opacity:0,ease:'power1.in',
+    scrollTrigger:{trigger:next,start:'top 20%',end:'top -30%',scrub:true}})
+
   })
   gsap.utils.toArray('.divider').forEach(line=>{
    const distance=()=>line.clientWidth*.4341
    gsap.timeline({scrollTrigger:{trigger:line,start:'center bottom',end:'center 30%',scrub:true,invalidateOnRefresh:true}})
     .to(line,{'--travel':()=>distance()+'px','--round':'0%',duration:1,ease:'power2.inOut'},0)
     .to(line,{'--size':1.55,duration:.5,repeat:1,yoyo:true,ease:'sine.inOut'},0)
-    .to(line,{'--receive':0,duration:.3,ease:'sine.inOut'},.45)
-    .set(line,{'--travel':'0px','--size':0,'--round':'50%','--receive':1},1)
-    .to(line,{'--size':1,duration:.25,ease:'sine.out'},1)
+    .to(line,{'--receive':.55,duration:.5,repeat:1,yoyo:true,ease:'sine.inOut'},0)
   })
-  const masks=gsap.utils.toArray('#security h2,#cases h2,#steps h2').map((title,i)=>{
-   const id='signal-'+i
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
-   svg.style.cssText='position:absolute;width:0;height:0'
-   svg.setAttribute('aria-hidden','true')
-   svg.innerHTML='<defs><clipPath id="'+id+'"><path/></clipPath></defs>'
-   document.body.append(svg)
-   const path=svg.querySelector('path')
-   function paint({progress:p}){
-    if(p>=.999){title.style.clipPath='';return}
-    const step=12,w=title.clientWidth,h=title.clientHeight
-    let d='M0 0'
-    for(let x=0;x<w+step;x+=step){
-     const t=gsap.utils.clamp(0,1,(p*1.28-x/w)/.28)
-     if(!t)break
-     const r=9*t*t*(3-2*t)
-     if(t===1){d='M-10 -10H'+(x+6)+'V'+(h+10)+'H-10Z';continue}
-     for(let y=0;y<h+step;y+=step)d+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 1 '+2*r+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0'
-    }
-    path.setAttribute('d',d)
-    title.style.clipPath='url(#'+id+')'
-   }
-   ScrollTrigger.create({trigger:title.closest('.step-rail')||title,start:'top 100%',end:'top 82%',onUpdate:paint,onRefresh:paint})
-   return ()=>{svg.remove();title.style.clipPath=''}
-  })
+  const masks=gsap.utils.toArray('#security h2,#cases h2,#steps h2').map(dotTitle)
   ScrollTrigger.refresh()
   highlight()
   return ()=>{
