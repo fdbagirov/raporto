@@ -137,131 +137,67 @@ $('form').onsubmit=e=>{
 }
 
 // The 17 strips share the original artwork's 1440 × 833 coordinate space.
-function animateDelivery(){
+function animateWave(){
  const home=$('#home')
  const canvas=document.createElement('canvas')
  const ctx=canvas.getContext('2d',{alpha:false})
- if(!ctx||!ctx.roundRect||!window.IntersectionObserver)return
+ if(!ctx||!window.IntersectionObserver)return
  const source=new Image()
- const centers=[357,389,409,417,409,389,357,317,273,229,189,157,137,129,137,157,189]
- const offsets=new Float32Array(17)
  const narrow=matchMedia('(max-width:1100px)')
- const clamp=x=>Math.min(1,Math.max(0,x))
- const bell=x=>Math.exp(-x*x)
- const smooth=x=>clamp(x)**2*(3-2*clamp(x))
- let active=false,frame=0,last=0,elapsed=0,hover=-10,strength=0,pointer=0,replay=false
+ const cycle=12000
+ const tau=2*Math.PI
+ let visible=false,frame=0,last=0,elapsed=0
  canvas.width=1440
  canvas.height=833
+ canvas.hidden=true
  canvas.setAttribute('aria-hidden','true')
  canvas.style.cssText='position:absolute;left:0;width:100%;height:auto;pointer-events:none'
  function position(){canvas.style.top=narrow.matches?'20px':'0'}
- function render(now){
-  frame=0
-  if(reduced.matches){canvas.hidden=true;return}
-  const dt=Math.min(48,now-last)
-  last=now
-  elapsed+=dt
-  const t=elapsed/1000
-  // Slow down briefly at the handoff, then accelerate out.
-  const phase=clamp((t-.18)/3.45)
-  const head=-1+18*phase+0.93*Math.sin(2*Math.PI*phase)
-  const ease=1-Math.exp(-dt/105)
-  if(hover>=-1)pointer+=(hover-pointer)*ease
-  strength+=((hover>=-1?1:0)-strength)*ease
+ function draw(ms){
+  const phase=tau*ms/cycle
   ctx.fillStyle='#090909'
   ctx.fillRect(0,0,1440,833)
   for(let i=0;i<17;i++){
-   const x=i*88-5, left=Math.max(0,x), width=Math.min(1440,x+88)-left
-   const d=head-i
-   const side=Math.tanh((8-i)*1.3)
-   const kick=(bell(d/1.26)-.38*bell((d-2)/1.15))*(1-smooth((t-3.61)/.44))
-   const lift=strength*bell((pointer-i)/1.35)
-   const enter=replay?0:(1-smooth((t-.026*i)/.76))*52
-   const y=offsets[i]=Math.round(side*(kick*32+lift*24-enter))
-   if(y>0)ctx.drawImage(source,left,0,width,1,left,0,width,y)
+   const left=Math.max(0,i*88-5)
+   const width=Math.min(1440,i*88+83)-left
+   // Two harmonics share a period. Keep the edges quiet near the navigation.
+   const envelope=.57+.43*Math.sin(Math.PI*i/16)
+   const y=envelope*(30*Math.sin(phase-i*.43)+5*Math.sin(2*phase-i*.62))
+   if(y>0)ctx.drawImage(source,left,0,width,1,left,0,width,Math.ceil(y)+1)
    ctx.drawImage(source,left,0,width,833,left,y,width,833)
    if(i===0){
     ctx.fillStyle='#745aff'
     ctx.beginPath()
-    ctx.ellipse(39,357+y,44,8,0,0,Math.PI*2)
-    ctx.fill()
-   }
-   const intensity=bell(d/1.14)*.23*(1-smooth((t-3.61)/.44))+lift*.13
-   if(intensity>.002){
-    ctx.fillStyle='rgba(255,255,255,'+intensity+')'
-    const h=[16,32,48,56,64,80,80,88,88,80,80,80,64,56,48,32,18][i]
-    ctx.beginPath()
-    ctx.roundRect(x,centers[i]+y-h/2,88,h,i<7?44:i===7?24:16)
+    ctx.ellipse(39,357+y,44,8,0,0,tau)
     ctx.fill()
    }
   }
-  if(head>-.5&&head<16.5){
-   const f=Math.max(0,Math.min(15,Math.floor(head)))
-   const q=clamp(head-f)
-   const height=i=>centers[i]+offsets[i]
-   const cy=height(f)+(height(f+1)-height(f))*smooth(q)
-   const morph=smooth((head-7.3)/1.4)
-   const size=16+12*bell((head-8)/.54)
-   ctx.fillStyle='white'
-   ctx.beginPath()
-   ctx.roundRect(39+88*head-size/2,cy-size/2,size,size,size*(.5-.43*morph))
-   ctx.fill()
-  }
-  if(elapsed<4100||(hover>=-1&&Math.abs(pointer-hover)>.002)||Math.abs(strength-(hover>=-1?1:0))>.002)wake()
  }
- function wake(){
-  if(!frame&&active&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(render)
+ function tick(now){
+  elapsed=(elapsed+Math.max(0,now-last))%cycle
+  last=now
+  draw(elapsed)
+  frame=requestAnimationFrame(tick)
  }
  function sync(){
   cancelAnimationFrame(frame)
-  frame=0
-  canvas.hidden=true
-  if(!active||document.hidden||reduced.matches)return
+  canvas.hidden=reduced.matches
+  if(!visible||document.hidden||reduced.matches)return
   last=performance.now()
-  elapsed=0
-  replay=false
-  render(last)
-  canvas.hidden=false
+  tick(last)
  }
- function leave(){hover=-10;wake()}
  source.onload=()=>{
-  const styles=document.createElement('style')
-  styles.textContent='@media(prefers-reduced-motion:reduce){#home>canvas{display:none}}'
-  document.head.append(styles)
   position()
-  canvas.hidden=true
+  draw(0)
   home.prepend(canvas)
   narrow.addEventListener('change',position)
   reduced.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
-  home.addEventListener('pointermove',e=>{
-   const rect=canvas.getBoundingClientRect()
-   const x=(e.clientX-rect.left)*1440/rect.width
-   const y=(e.clientY-rect.top)*1440/rect.width
-   if(e.pointerType==='touch'||y<84||y>490||e.target.closest('header,.hero'))return leave()
-   hover=(x-39)/88
-   if(strength<.01)pointer=hover
-   wake()
-  })
-  home.addEventListener('pointerleave',leave)
-  home.addEventListener('click',e=>{
-   if(e.target!==home||elapsed<4100||reduced.matches)return
-   const rect=canvas.getBoundingClientRect()
-   if((e.clientY-rect.top)*1440/rect.width>490)return
-   replay=true
-   last=performance.now()
-   // Start at the left edge without repeating the initial entrance.
-   elapsed=180
-   wake()
-  })
   new IntersectionObserver(([entry])=>{
-   const visible=entry.intersectionRatio>=.3
-   if(visible===active)return
-   active=visible
+   visible=entry.isIntersecting
    sync()
-  },{threshold:[0,.3]}).observe(home)
+  }).observe(home)
  }
  source.src='assets/wave.png'
 }
-animateDelivery()
-
+animateWave()
