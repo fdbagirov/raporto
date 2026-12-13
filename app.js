@@ -1,26 +1,31 @@
 const $ = s => document.querySelector(s)
 const products = [
- ['SMS','Мгновенный код удерживает клиента на этапе регистрации'],
- ['Push (RPNS)','Сообщайте о важном и возвращайте клиентов в приложение'],
- ['Telegram Gateway','Коды подтверждения в Telegram'],
- ['Flash call','Подтверждение номера звонком'],
- ['Уведомления VK','Статусы заказов и оплат во ВКонтакте'],
- ['Короткий номер','Приём СМС-сообщений на запоминающийся номер телефона'],
- ['HLR-сервис','Проверка актуальности мобильных номеров'],
+ ['SMS','Рассылки и коды входа без приложения'],
+ ['Push (RPNS)','Сервисные и рекламные push в приложении'],
+ ['Telegram Gateway','Коды входа и регистрации в Telegram'],
+ ['Flash call','Подтверждение номера по последним цифрам звонка'],
+ ['Уведомления VK','Статусы заказов, платежи и записи во ВКонтакте'],
+ ['MAds','Запуск и оплата кампаний в одном кабинете'],
+ ['Мобильная реклама','SMS-реклама по данным мобильных операторов'],
+ ['Telegram Ads','Реклама в Telegram по данным Telegram и МТС'],
+ ['VK Реклама','Реклама в сервисах VK с сопровождением'],
+ ['Яндекс Директ','Реклама в поиске и рекламной сети Яндекса'],
+ ['Короткий номер','Двусторонние SMS: опросы и ответы клиентов'],
+ ['HLR-сервис','Проверка номеров перед рассылкой'],
  ['Аналитика<br>данных ОФД','Анализ покупок по данным кассовых чеков']
 ]
 const card = ([title, description]) => `<button class="card"><span>${title}</span><p>${description}</p></button>`
 const categories = [
- ['Коммуникация<br>с клиентами и авторизация','<strong>Сервисные и транзакционные<br>уведомления,</strong> маркетинговые<br>коммуникации и подтверждение<br>номеров телефонов'],
- ['Привлечение клиентов<br>и монетизация аудитории','Сервисные и транзакционные<br>уведомления, <strong>маркетинговые<br>коммуникации</strong> и подтверждение<br>номеров телефонов'],
- ['Усилить работу других<br>продуктов Рапорто','<strong>Двусторонняя СМС-коммуникация,<br>проверка номеров и аналитика<br>данных ОФД.</strong> Подключаются вместе<br>с основными продуктами']
+ ['Коммуникация<br>с клиентами и авторизация','<strong>Сервисные и транзакционные<br>уведомления,</strong> маркетинговые<br>коммуникации и подтверждение номеров'],
+ ['Привлечение клиентов<br>и монетизация аудитории','Сервисные и транзакционные уведомления,<br><strong>маркетинговые коммуникации</strong><br>и подтверждение номеров телефонов'],
+ ['Усилить работу других<br>продуктов Рапорто','<strong>Двусторонняя SMS-коммуникация,</strong><br>проверка номеров и аналитика<br>данных ОФД.']
 ]
 $('#products').innerHTML = categories.map(([title,desc],i)=>`
 <section class="product" id="p${i+1}">
  <div class="dots">${'<i></i>'.repeat(i+1)}</div>
  <h2><em>0${i+1}</em>${title}</h2>
  <div class="caption"><small>Прямой канал к клиенту</small><p>${desc}</p></div>
- <div class="cards">${(i===2?products.slice(5):products.slice(0,5).map(([t,d],j)=>[i&&!j?'СМС':t,d])).map(card).join('')}</div>
+ <div class="cards">${products.slice(i*5,i*5+5).map(([name,d],k)=>`<button class="card"><img width="128" height="96" src="assets/product-${5*i+k}.png" alt=""><span>${name}</span><p>${d}</p></button>`).join('')}</div>
  <button class="action">Смотреть все</button>
 </section>`).join('')
 $('#security .cards').innerHTML = [
@@ -505,19 +510,3 @@ function setupMotion(){
 }
 if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
 
-// Keep the route markers stationary when the diagram is offscreen.
-const connections=$('.connections')
-if(connections?.pauseAnimations){
- let inView=false
- const syncRoutes=()=>{
-  if(inView&&!document.hidden&&!reduced.matches)connections.unpauseAnimations()
-  else connections.pauseAnimations()
- }
- new IntersectionObserver(([entry])=>{
-  inView=entry.isIntersecting
-  syncRoutes()
- }).observe(connections)
- reduced.addEventListener('change',syncRoutes)
- document.addEventListener('visibilitychange',syncRoutes)
- syncRoutes()
-}

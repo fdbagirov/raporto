@@ -182,7 +182,7 @@ li p{color:#aaa}
 /* Diagram — 1296 x 488 design coordinates */
 .diagram{position:relative;aspect-ratio:1296/488;background:var(--panel);border-radius:12px;container-type:inline-size;overflow:hidden}
 .connections{position:absolute;inset:0;width:100%;height:100%}
-.signals{filter:drop-shadow(0 0 4px #ffb20099)}
+.signals{pointer-events:none}
 .diagram>span,.diagram .hub,.diagram .routes{position:absolute;top:49.795%;transform:translateY(-50%);font-size:clamp(14px,1.54321cqw,22px);line-height:1.2}
 .diagram span{display:grid;place-items:center;text-align:center;border:1px solid #676767;background:var(--panel);color:#aaa;border-radius:2.469cqw}
 .diagram>span{left:3.7037%;width:15.12346%;height:18.0328%}
@@ -396,3 +396,22 @@ html.lenis{scroll-behavior:auto}
 
 .signal-char{position:relative}
 .signal-char canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:visible;pointer-events:none}
+
+/* Product slides — Figma 1669:20872 */
+#products .product{height:auto;min-height:max(792px,100vh);padding-top:max(100px,calc(50vh - 296px))}
+#products .product .caption{height:144px}
+#products .product .cards{margin-top:0;padding-inline:clamp(0px,10vw - 112px,32px)}
+#products .card{width:min(240px,calc((100% - 32px)/5));height:252px;min-height:0;padding:16px;align-items:flex-start}
+#products .card:before,#products .card:after{content:none}
+#products .card img{max-width:100%;height:auto}
+#products .card span,#products .card p{font:400 16px/20px Onest,Arial;letter-spacing:-.03em}
+#products .card span{margin-top:auto;color:white}
+#products .card p{color:#ffffff66}
+@media(max-width:1279px){
+ #products .card{padding:12px}
+ #products .card span,#products .card p{font-size:14px;line-height:18px}
+ #products .caption p{font-size:17px;line-height:21px}
+}
+
+.connections>g:first-child{stroke-opacity:.4;stroke-width:1.5}
+.diagram .connections{z-index:1;pointer-events:none}
