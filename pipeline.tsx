@@ -21,7 +21,7 @@ if (svg && layer) {
     root.render(play ? <>
       {paths.map((path,i) => {
         const [duration,phase] = timing[i]
-        const dots = i === 0 ? [[4,1],[2.9,.65],[2,.35]] : [[3.8,.95],[2.5,.55]]
+        const dots = i === 0 ? [[4,1],[3.1,.75],[2.4,.55],[1.9,.35]] : [[3.8,.95],[2.9,.68],[2.2,.42]]
         return dots.map(([size,opacity],j) =>
           <AnimatedDot key={i+"-"+j} path={path} size={size} opacity={opacity}
             color="#ffb200" duration={duration} delay={phase+duration*(j/dots.length-1)} />)

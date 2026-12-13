@@ -25,7 +25,7 @@ $('#products').innerHTML = categories.map(([title,desc],i)=>`
  <div class="dots">${'<i></i>'.repeat(i+1)}</div>
  <h2><em>0${i+1}</em>${title}</h2>
  <div class="caption"><small>Прямой канал к клиенту</small><p>${desc}</p></div>
- <div class="cards">${products.slice(i*5,i*5+5).map(([name,d],k)=>`<button class="card"><img width="128" height="96" src="assets/product-${5*i+k}.png" alt=""><span>${name}</span><p>${d}</p></button>`).join('')}</div>
+ <div class="cards">${products.slice(i*5,i*5+5).map(([name,d],k)=>`<button class="card"><img width="128" height="96" src="assets/product-${5*i+k}.png?v=3x" alt=""><span>${name}</span><p>${d}</p></button>`).join('')}</div>
  <button class="action">Смотреть все</button>
 </section>`).join('')
 $('#security .cards').innerHTML = [
@@ -249,7 +249,7 @@ function pixelEdge(img){
  img.before(wrap)
  const canvas=document.createElement('canvas')
  canvas.width=1440
- canvas.height=Number(img.getAttribute('height'))
+ canvas.height=135
  canvas.setAttribute('aria-hidden','true')
  wrap.append(img,canvas)
  const ctx=canvas.getContext('2d')
@@ -257,13 +257,16 @@ function pixelEdge(img){
  const h=canvas.height
  // Lowercase marks round tiles. The bottom seam mirrors the entrance.
  const grid=img.src.endsWith('foot.png')?[
-  '...v......y..........y..','....Y.YY.V....v....y....','..VYv.....Y...........Y.',
-  'vYy.Y.......YY....V..vyV','.Y.YV.YY.VY..VVYYYYV..Y.'
+  '...v......y..........y.....v....',
+  'vYy.Y.......YY....V..vyV..Y...y.',
+  '.Y.YV.YY.VY..VVYYYYV..Y.YY..Y..V'
  ]:[
-  '...v......y..........y..','....Y.YY.Y....v....Y....','..VYy.....Y...........Y.',
-  'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
+  '...v......y..........y......v...',
+  'vYy.Y.......YY....Y..vyV...Y..y.',
+  '.Y.YY.YY.YY..YYYYYYY..Y.YY..Y..Y'
  ]
  if(reverse)grid.reverse()
+ const cell=canvas.width/grid[0].length
  // Precompute discrete color changes. Scrolling backwards uses the same
  // event times, including the short purple state between the two backgrounds.
  const yellow='#ffb200',purple='#7d66fe'
@@ -273,12 +276,10 @@ function pixelEdge(img){
  grid.forEach((line,row)=>{
   for(let col=0;col<line.length;col++){
    const symbol=line[col]
-   const x=Math.round(719.5+(col-12)*61.44)
-   const y=Math.round(row*h/5)
-   const width=Math.round(719.5+(col-11)*61.44)-x
-   const height=Math.round((row+1)*h/5)-y
+   const x=col*cell, y=row*cell
+   const width=cell, height=cell
    const hash=n=>((col*37+row*23+col*row*13+seed+n*17)**2%251)/251
-   const arrival=.01+(4-row)*.115+hash(0)*.31
+   const arrival=.01+(grid.length-1-row)*.23+hash(0)*.31
    const accent=symbol==='y'||symbol.toUpperCase()==='V'||hash(1)<.38
    const hold=accent ? .07+hash(2)*.14:0
    tiles.push({x,y,width,height,enter:arrival,exit:arrival+hold,
@@ -300,7 +301,7 @@ function pixelEdge(img){
    ctx.fillStyle=color
    if(active&&circle){
     ctx.beginPath()
-    ctx.arc(x+width/2,y+height/2,30.72,0,Math.PI*2)
+    ctx.arc(x+width/2,y+height/2,cell/2,0,Math.PI*2)
     ctx.fill()
    }else ctx.fillRect(x,y,width,height)
   }

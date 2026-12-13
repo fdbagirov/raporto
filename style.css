@@ -415,3 +415,7 @@ html.lenis{scroll-behavior:auto}
 
 .connections>g:first-child{stroke-opacity:.4;stroke-width:1.5}
 .diagram .connections{z-index:1;pointer-events:none}
+
+/* Three rows of square tiles at the transitions to cases and footer. */
+main>img,.pixel-edge img{height:auto;aspect-ratio:32/3;object-fit:cover;object-position:bottom}
+main>img[src$="bottom.png"],.pixel-edge img[src$="bottom.png"]{object-position:top}
