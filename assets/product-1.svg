@@ -1,0 +1,18 @@
+<svg width="128" height="96" viewBox="0 0 128 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0.403796 12.4504C0.180786 10.8943 1.26149 9.45203 2.81761 9.22902L47.1949 2.86924C48.7511 2.64623 50.1933 3.72693 50.4163 5.28306L61.6217 83.4717C61.8447 85.0278 60.764 86.4701 59.2078 86.6931L14.8305 93.0529C13.2744 93.2759 11.8321 92.1952 11.6091 90.639L0.403796 12.4504Z" fill="url(#paint0_linear_1673_17542)"/>
+<circle cx="6.17935" cy="14.2653" r="2.61595" fill="#080808"/>
+<rect x="35.5781" y="54.4141" width="55.5047" height="19.9248" rx="2.27712" fill="#B6BEB6"/>
+<rect x="32.0156" y="48.0078" width="62.6207" height="22.7712" rx="2.56176" fill="#D1D6D1"/>
+<rect x="28.4609" y="31.6406" width="69.7367" height="35.5799" rx="2.8464" fill="white"/>
+<rect x="32.7266" y="52.2734" width="47.6771" height="2.1348" rx="1.0674" fill="#D2D3D3"/>
+<rect x="83.9688" y="37.3359" width="9.96238" height="2.1348" rx="1.0674" fill="#D2D3D3"/>
+<rect x="32.7266" y="56.5469" width="32.0219" height="2.1348" rx="1.0674" fill="#D2D3D3"/>
+<rect x="32.7266" y="60.8203" width="24.1944" height="2.1348" rx="1.0674" fill="#D2D3D3"/>
+<rect x="32.7266" y="35.9062" width="10.674" height="10.674" rx="5.33699" fill="#D2D3D3"/>
+<defs>
+<linearGradient id="paint0_linear_1673_17542" x1="23.2195" y1="4.86532" x2="46.1727" y2="102.662" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7D66FE"/>
+<stop offset="1" stop-color="#7D66FE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
