@@ -504,3 +504,20 @@ function setupMotion(){
  })
 }
 if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
+
+// Keep the route markers stationary when the diagram is offscreen.
+const connections=$('.connections')
+if(connections?.pauseAnimations){
+ let inView=false
+ const syncRoutes=()=>{
+  if(inView&&!document.hidden&&!reduced.matches)connections.unpauseAnimations()
+  else connections.pauseAnimations()
+ }
+ new IntersectionObserver(([entry])=>{
+  inView=entry.isIntersecting
+  syncRoutes()
+ }).observe(connections)
+ reduced.addEventListener('change',syncRoutes)
+ document.addEventListener('visibilitychange',syncRoutes)
+ syncRoutes()
+}

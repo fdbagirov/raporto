@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Рапорто — платформа для коммуникаций</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=Onest:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=motion11">
+<link rel="stylesheet" href="style.css?v=diagram12">
 <body>
 <main>
 <section id="home">
@@ -34,9 +34,24 @@
 <h2>Находим путь к вашим клиентам</h2>
 <p>Создаём инфраструктуру, которая помогает вашим<br>сообщениям находить дорогу к клиентам, даже когда<br>привычные маршруты недоступны.</p>
 <div class="diagram">
-  <svg aria-hidden="true" viewBox="0 0 1296 488" preserveAspectRatio="none">
-    <g fill="none" stroke="#ffbf35" stroke-width="2" stroke-dasharray="5 6">
-      <path d="M244 244H308M568 244C632 244 624 120 680 120M568 244H680M568 244C632 244 624 364 680 364M920 120C980 120 964 244 1052 244M920 244H1052M920 364C980 364 964 244 1052 244M800 120V364"/>
+  <svg class="connections" aria-hidden="true" viewBox="0 0 1296 488" preserveAspectRatio="none">
+    <g fill="none" stroke="#ffcb53" stroke-width="2">
+      <path id="channel-0" d="M244 243H308" stroke-dasharray="4 5"/>
+      <path id="channel-1" d="M568 198C615 198 624 119 680 119" stroke-dasharray="4 5"/>
+      <path id="channel-2" d="M568 291C618 291 625 367 680 367" stroke-dasharray="6 6"/>
+      <path id="channel-3" d="M920 115C963 115 979 227 1028 227" stroke-dasharray="6 6"/>
+      <path id="channel-4" d="M920 243H1028" stroke-dasharray="6 6"/>
+      <path id="channel-5" d="M920 369C967 369 980 259 1028 259" stroke-dasharray="6 6"/>
+      <path id="channel-6" d="M800 151V211" stroke-dasharray="6 6"/>
+    </g>
+    <g class="signals" fill="#ffb200">
+      <circle r="4"><animateMotion dur="1.2s" begin="-0.1s" repeatCount="indefinite"><mpath href="#channel-0"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="2.1s" begin="-1.25s" repeatCount="indefinite"><mpath href="#channel-1"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="2.1s" begin="-0.55s" repeatCount="indefinite"><mpath href="#channel-2"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="2.4s" begin="-1.7s" repeatCount="indefinite"><mpath href="#channel-3"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="1.8s" begin="-0.75s" repeatCount="indefinite"><mpath href="#channel-4"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="2.4s" begin="-0.2s" repeatCount="indefinite"><mpath href="#channel-5"/></animateMotion></circle>
+      <circle r="4"><animateMotion dur="1.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#channel-6"/></animateMotion></circle>
     </g>
   </svg>
   <span>Система<br>клиента</span>
@@ -93,5 +108,5 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
-<script src="app.js?v=motion10"></script>
+<script src="app.js?v=diagram12"></script>
 </body></html>
