@@ -17,7 +17,7 @@
 <div class="row"><button>Войти</button><a class="pill white" href="#contact">Подключиться</a></div>
 </header>
 <div class="hero row"><h1>Единая платформа<br>для СМС, мессенджеров,<br>push и верификации</h1>
-<div>Телепортируем 800 милионов сообщений<br>в месяц от бизнеса к нашим клиентам
+<div>Телепортируем 800 миллионов сообщений <br>в месяц от бизнеса к нашим клиентам
 <div class="row"><a href="#contact" class="primary">Подключиться</a><a class="pill white" href="#p1">Смотреть продукты</a></div></div></div>
 </section>
 <section id="blog" class="carousel">
@@ -33,7 +33,17 @@
 <section id="security">
 <h2>Находим путь к вашим клиентам</h2>
 <p>Создаём инфраструктуру, которая помогает вашим<br>сообщениям находить дорогу к клиентам, даже когда<br>привычные маршруты недоступны.</p>
-<img src="assets/diagram.png" width="1296" alt="Система клиента передаёт сообщение платформе Рапорто. Платформа выбирает оператора связи, другой или запасной канал для доставки получателю.">
+<div class="diagram">
+  <svg aria-hidden="true" viewBox="0 0 1296 488" preserveAspectRatio="none">
+    <g fill="none" stroke="#ffbf35" stroke-width="2" stroke-dasharray="5 6">
+      <path d="M244 244H308M568 244C632 244 624 120 680 120M568 244H680M568 244C632 244 624 364 680 364M920 120C980 120 964 244 1052 244M920 244H1052M920 364C980 364 964 244 1052 244M800 120V364"/>
+    </g>
+  </svg>
+  <span>Система<br>клиента</span>
+  <div class="hub"><b>Р</b>Платформа Рапорто<small>Дата-центры в 15 регионах</small></div>
+  <div class="routes"><span>Оператор связи</span><span>Другой канал связи</span><span>Запасной канал</span></div>
+  <span>Получатель</span>
+</div>
 <div class="cards"></div>
 <button class="action">Подробнее о безопасности</button>
 </section>
@@ -55,11 +65,11 @@
 <h2>Подключим Рапорто<br>под вашу задачу</h2>
 <p>Расскажите, какие сообщения нужно отправлять,<br>менеджер подберёт каналы и продукты<br>и расскажет, как подключиться</p>
 <div class="fields">
-<input name="name" autocomplete="name" required placeholder="Контактное лицо *">
-<input name="company" autocomplete="organization" placeholder="Компания">
-<input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 ()\-]{7,24}" placeholder="Телефон *">
-<input name="email" type="email" autocomplete="email" required placeholder="Email *">
-<textarea name="message" placeholder="Опишите задачу"></textarea>
+<label class="field"><span>Контактное лицо *</span><input name="name" autocomplete="name" required></label>
+<label class="field"><span>Компания</span><input name="company" autocomplete="organization"></label>
+<label class="field"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" required pattern="(?=(?:\D*\d){7,15}\D*$)\+?[0-9 \(\)\-]{7,24}"></label>
+<label class="field"><span>Email *</span><input name="email" type="email" autocomplete="email" required></label>
+<label class="field"><span>Опишите задачу</span><textarea name="message"></textarea></label>
 </div>
 <label><input required type="checkbox">Согласен на обработку персональных данных *</label>
 <label><input type="checkbox" name="newsletter">Согласен получать рассылку Рапорто</label>
@@ -78,6 +88,6 @@
 <div class="legal row"><a href="#home"><img width="300" src="assets/logo.png" alt="Рапорто"></a><div>ИНН 7715710393<br>Москва, ул. Малая Дмитровка, д. 20</div><div><button>Политика конфиденциальности</button><br>© ООО «Раппорто», 2008–2026</div></div>
 </footer>
 </main>
-<dialog><button aria-label="Закрыть">×</button><h3></h3><p></p><a class="pill" href="#contact">Подключиться</a></dialog>
+<dialog aria-labelledby="modal-heading"><button aria-label="Закрыть">×</button><h3 id="modal-heading"></h3><p></p><a class="pill" href="#contact">Подключиться</a></dialog>
 <script src="app.js"></script>
 </body></html>

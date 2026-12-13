@@ -1,7 +1,4 @@
 const $ = s => document.querySelector(s)
-const fit = () => $('main').style.zoom = Math.max(1024, document.documentElement.clientWidth)/1440
-fit()
-window.addEventListener('resize', fit)
 const products = [
  ['SMS','Мгновенный код удерживает клиента на этапе регистрации'],
  ['Push (RPNS)','Сообщайте о важном и возвращайте клиентов в приложение'],
@@ -33,20 +30,52 @@ $('#security .cards').innerHTML = [
  ['Держим запасные каналы','Автоматически включаем резервный маршрут.'],
  ['Доводим до клиента','Подключаем СМС, мессенджер или push.']
 ].map(card).join('')
-$('#blog .track').innerHTML = '<button class="news"><small>12 НОЯБРЯ</small>Что происходит,<br>если основной канал недоступен<small>СОБЫТИЕ</small></button>'.repeat(9)
-const stories = ["Интегрировали СМС-рассылки с SAS CRM, автоматизировали передачу данных и сбор статусов доставки. Теперь команда тратит меньше времени на подготовку кампаний и больше — на работу с аудиторией.","Объединили сервисные и информационные рассылки на одной платформе. Настроили автоматическую отправку уведомлений и контроль доставки сообщений абонентам.","Настроили отправку одноразовых кодов для подтверждения операций и входа в личный кабинет. Обеспечили стабильную доставку сообщений в периоды пиковых нагрузок.","Объединили сервисные и информационные рассылки на одной платформе. Настроили автоматическую отправку уведомлений и контроль доставки сообщений абонентам."]
-const stats = [['Лэтуаль','В 4 раза','СМС-кампании занимает<br>30 минут вместо двух часов.'],['Ростелеком','99,8%','Уровень доставки сервисных<br>сообщений.'],['Уралсиб','До 3 секунд','Среднее время доставки кода<br>подтверждения.']]
+const posts = [
+ ['Что происходит, если основной канал недоступен','Резервный маршрут позволяет доставить сообщение через другой канал. Например, если push недоступен, можно отправить СМС.'],
+ ['Как подтвердить номер звонком','Flash call позволяет подтвердить номер телефона с помощью входящего звонка.'],
+ ['Когда использовать push','Push подходит для уведомлений о событиях в приложении и для возвращения пользователей.'],
+ ['Как отправить код в Telegram','Telegram Gateway позволяет передать код подтверждения в мессенджер.'],
+ ['Как сообщать об оплате во ВКонтакте','Сервисные сообщения позволяют уведомить клиента об оплате или изменении статуса заказа.'],
+ ['Для чего нужен короткий номер','На короткий номер клиенты могут отправлять ответные СМС.'],
+ ['Как проверить актуальность номера','HLR-сервис помогает проверить мобильные номера перед отправкой сообщений.'],
+ ['Что показывает отчёт о доставке','В личном кабинете можно проверить статус отправки и расходы на сообщения.']
+]
+$('#blog .track').innerHTML=posts.map(([title],i)=>`<button class="news" data-post="${i}"><small>${i===0?'12 НОЯБРЯ':'РАПОРТО'}</small>${title}<small>${i===0?'СОБЫТИЕ':'ОБЗОР'}</small></button>`).join('')
+const stories = ["Интегрировали СМС-рассылки с SAS CRM, автоматизировали передачу данных и сбор статусов доставки. Теперь команда тратит меньше времени на подготовку кампаний и больше — на работу с аудиторией.","Объединили сервисные и информационные рассылки на одной платформе. Настроили автоматическую отправку уведомлений и контроль доставки сообщений абонентам.","Настроили отправку одноразовых кодов для подтверждения операций и входа в личный кабинет. Обеспечили стабильную доставку сообщений в периоды пиковых нагрузок."]
+const stats = [['Лэтуаль','В 4 раза','Быстрее готовят рассылку —<br>30 минут вместо двух часов.'],['Ростелеком','99,8%','Уровень доставки сервисных<br>сообщений.'],['Уралсиб','До 3 секунд','Среднее время доставки кода<br>подтверждения.']]
 $('#cases .track').innerHTML = stories.map((s,i)=>{
- const n=i===3?1:i, [name,metric,detail]=stats[n]
- return `<button class="story" data-title="${name}"><img src="assets/brand${n}.png" alt="${name}">${s}<h3>${metric}</h3><p>${detail}</p></button>`
+ const n=i, [name,metric,detail]=stats[n]
+ return `<button class="story" data-case="${n}"><img src="assets/brand${n}.png" alt="${name}">${s}<h3>${metric}</h3><p>${detail}</p></button>`
 }).join('')
+const caseDetails = [
+ 'Задача — сократить подготовку СМС-кампании.\n\nСвязали SAS CRM с платформой. Данные для отправки поступают автоматически, статусы доставки возвращаются в CRM.\n\nПодготовка занимает 30 минут вместо двух часов. Команда экономит 90 минут на каждой кампании.',
+ 'Задача — управлять сервисными и информационными рассылками в одном месте.\n\nОтправку уведомлений автоматизировали. По статусам доставки команда может проверять, какие сообщения дошли до абонентов.\n\nДоставка сервисных сообщений — 99,8%.',
+ 'Задача — быстро подтверждать вход в личный кабинет и операции в периоды пиковой нагрузки.\n\nНастроили отправку одноразовых кодов для обоих сценариев.\n\nСреднее время доставки кода — до 3 секунд.'
+]
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 document.querySelectorAll('.carousel').forEach(section=>{
  const track=section.querySelector('.track')
  section.insertAdjacentHTML('beforeend','<div class="controls"><button aria-label="Назад">◀</button><button aria-label="Вперёд">▶</button></div>')
- section.querySelectorAll('.controls button').forEach((btn,i)=>btn.onclick=()=>{
-  if(i)track.append(track.firstElementChild)
+ let moving=false
+ section.querySelectorAll('.controls button').forEach((btn,forward)=>btn.onclick=async()=>{
+  if(moving)return
+  moving=true
+  const gap=parseFloat(getComputedStyle(track).columnGap)
+  const step=track.firstElementChild.getBoundingClientRect().width+gap
+  const preview=track.firstElementChild.cloneNode(true)
+  preview.inert=true
+  track.scrollLeft=0
+  if(forward)track.append(preview)
   else track.prepend(track.lastElementChild)
-  track.animate([{opacity:.55},{opacity:1}],220)
+  const items=[...track.children]
+  const animations=reduced.matches?[]:items.map(el=>el.animate([
+    {transform:'translateX('+(forward?0:-step)+'px)'},
+    {transform:'translateX('+(forward?-step:0)+'px)'}
+  ],{duration:380,easing:'cubic-bezier(.22,.7,.25,1)'}))
+  await Promise.allSettled(animations.map(a=>a.finished))
+  preview.remove()
+  if(forward)track.append(track.firstElementChild)
+  moving=false
  })
 })
 $('ol').innerHTML = [
@@ -68,6 +97,17 @@ $('.benefits').innerHTML = [
  ['Академия<br>Рапорто','Научим работать с продуктами']
 ].map(([t,d],i)=>`<button><img height="48" src="assets/icon${i}.png" alt=""><span>${t}</span><p>${d}</p></button>`).join('')
 const dialog=$('dialog')
+dialog.addEventListener('click',e=>{
+ if(e.target!==dialog)return
+ const r=dialog.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>{
+  if(d.contains(document.activeElement))d.querySelector('summary').focus()
+  d.open=false
+ })
+})
 function show(title,text,cta=false){
  $('dialog h3').innerText=title
  $('dialog p').innerText=text
@@ -77,10 +117,15 @@ function show(title,text,cta=false){
 document.addEventListener('click',e=>{
  document.querySelectorAll('details').forEach(d=>{if(!d.contains(e.target)||e.target.closest('a'))d.open=false})
  const b=e.target.closest('button')
- if(e.target.closest('dialog'))return dialog.close()
+ if(e.target.closest('dialog')){
+  if(e.target.closest('a,button'))dialog.close()
+  return
+ }
  if(!b||b.closest('.controls')||b.matches('[type=submit]'))return
  if(b.matches('.card,.benefits button'))return show(b.querySelector('span').innerText,b.querySelector('p').innerText,true)
- if(b.matches('.story'))return show(b.dataset.title,b.innerText,true)
+ if(b.matches('.story'))return show(stats[b.dataset.case][0],caseDetails[b.dataset.case],true)
+ if(b.matches('.news'))return show(...posts[b.dataset.post],true)
+ if(b.matches('.blogcard'))return show('Все статьи',posts.map(([t])=>t).join('\n'))
  if(b.matches('.product .action'))return show('Все продукты',products.map(p=>p[0].replace('<br>',' ')).join('\n'),true)
  if(b.matches('#cases .action'))return show('Все кейсы',stats.map(s=>s.slice(0,2).join(' — ')).join('\n'))
  if(b.matches('#security .action'))return show('Инфраструктура',[...document.querySelectorAll('#security .card p')].map(p=>p.innerText).join('\n'),true)
