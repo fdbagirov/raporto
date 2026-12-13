@@ -113,11 +113,12 @@ const stepList=$('#steps ol')
 const steps=[...stepList.children]
 function highlight(){
  const top=stepList.getBoundingClientRect().top
- if(top>innerHeight+20||top<-1300)return
+ if(top>innerHeight+20||top < -stepList.offsetHeight)return
+ const scale=stepList.offsetHeight/1184
  const heights=steps.map(el=>el.offsetTop)
  const weights=heights.map((offset,i)=>{
   if(!i)return 1
-  const p=Math.min(1,Math.max(0,(Math.min(innerHeight*.47,370)-top-offset)/190))
+  const p=Math.min(1,Math.max(0,(Math.min(innerHeight*.47,370*scale)-top-offset)/(190*scale)))
   return p*p*(3-2*p)
  })
  steps.forEach((el,i)=>{
@@ -385,6 +386,8 @@ function dotTitle(title){
    const m=pen.measureText(g.char)
    const w=Math.max(1,Math.round((m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/unit))
    const h=Math.max(1,Math.round((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/unit))
+   g.canvas?.remove()
+   g.canvas=null
    g.frames=glyphFrames(w,h,depth,(i+1)*7919+g.char.codePointAt(0))
    g.start=i*delay+((i*17)%23)*.00092
    g.step=.035714*(.62+((i*13+7)%31)/40)
