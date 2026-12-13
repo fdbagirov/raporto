@@ -259,52 +259,49 @@ function pixelEdge(img){
   'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
  ]
  if(reverse)grid.reverse()
+ // Each occupied cell owns a separate interval. Interleave adjacent
+ // rows without changing the order when the scroll direction reverses.
+ const tiles=[]
+ const seed=reverse?17:img.src.endsWith('foot.png')?41:7
+ grid.forEach((line,row)=>{
+  for(let col=0;col<line.length;col++){
+   const symbol=line[col]
+   if(symbol==='.')continue
+   const x=Math.round(719.5+(col-12)*61.44)
+   const y=Math.round(row*h/5)
+   const width=Math.round(719.5+(col-11)*61.44)-x
+   const height=Math.round((row+1)*h/5)-y
+   const offset=((col*37+row*19+col*row*11+seed)%61)/61
+   tiles.push({x,y,width,height,order:4-row+offset*1.8,
+    circle:symbol===symbol.toLowerCase(),color:symbol.toUpperCase()==='Y'?'#ffb200':'#7d66fe'})
+  }
+ })
+ tiles.sort((a,b)=>a.order-b.order)
  let previous=-1
  function render({progress:p}){
-  if(!img.naturalWidth||!ctx)return
-  const frame=Math.round(p*120)
-  if(frame===previous)return
-  previous=frame
+  if(!ctx)return
+  const cursor=p*tiles.length
+  if(previous===cursor)return
+  previous=cursor
   ctx.clearRect(0,0,1440,h)
-  ctx.fillStyle='#ffb200'
-  // Preserve the artwork's exact 61.44px grid and cropped outer columns.
-  for(let i=0;i<24;i++){
-   const x=Math.max(0,Math.round(719.5+(i-12)*61.44))
-   const w=Math.min(1440,Math.round(719.5+(i-11)*61.44))-x
-   // A column grows by one cell at a time, anchored at the lower edge.
-   const lag=((i*7)%13)/13
-   const rise=gsap.utils.clamp(0,1,(frame/120-.22*lag)/.78)*5
-   for(let row=0;row<5;row++){
-    const tile=grid[row][i]
-    const fraction=gsap.utils.clamp(0,1,rise-(4-row))
-    if(reverse){
-     ctx.fillStyle='#ffb200'
-     ctx.fillRect(x,Math.round(row*h/5),w,Math.round((row+1)*h/5)-Math.round(row*h/5))
-    }
-    if(!fraction)continue
-    const y=Math.round(row*h/5)
-    const height=Math.round((row+1)*h/5)-y
-    const amount=Math.round(height*fraction)
-    ctx.save()
+  for(let i=0;i<cursor;i++){
+   const {x,y,width,height,circle,color}=tiles[i]
+   const t=Math.min(1,cursor-i)
+   const scale=1-(1-t)**2
+   const w=Math.round(width*scale),heightNow=Math.round(height*scale)
+   const left=x+Math.round((width-w)/2),top=y+height-heightNow
+   ctx.fillStyle=color
+   if(circle){
     ctx.beginPath()
-    ctx.rect(x,y+height-amount,w,amount)
-    ctx.clip()
-    ctx.clearRect(x,y,w,height)
-    if(tile==='.'){ctx.restore();continue}
-    ctx.fillStyle=tile.toUpperCase()==='Y'?'#ffb200':'#7d66fe'
-    if(tile===tile.toUpperCase())ctx.fillRect(x,y,w,height)
-    else{
-     ctx.beginPath()
-     ctx.arc(719.5+(i-11.5)*61.44,y+height/2,30.72,0,Math.PI*2)
-     ctx.fill()
-    }
-    ctx.restore()
-   }
+    ctx.arc(x+width/2,top+heightNow/2,30.72*scale,0,2*Math.PI)
+    ctx.fill()
+   }else ctx.fillRect(left,top,w,heightNow)
   }
   wrap.classList.add('ready')
  }
- const trigger=ScrollTrigger.create({trigger:wrap,start:'bottom bottom',end:'bottom 54%',onUpdate:render,onRefresh:render})
- const ready=()=>render(trigger)
+ const trigger=ScrollTrigger.create({trigger:wrap,start:'bottom bottom',end:'bottom 40%',scrub:.18,
+  animation:gsap.to({progress:0},{progress:1,ease:'none',onUpdate(){render(this.targets()[0])}})})
+ const ready=()=>render(trigger.animation.targets()[0])
  img.addEventListener('load',ready)
  ready()
  return ()=>{img.removeEventListener('load',ready);wrap.replaceWith(img)}
