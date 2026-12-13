@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рапорто — платформа для коммуникаций</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<body>
+<main>
+<section id="home">
+<header>
+<a href="#home"><img src="assets/logo.png" width="188" alt="Рапорто"></a>
+<nav><details><summary>Продукты</summary><aside><a href="#p1">Коммуникация и авторизация</a><a href="#p2">Привлечение клиентов</a><a href="#p3">Другие продукты</a></aside></details>
+<a href="#cases">Кейсы</a><a href="#blog">Блог</a>
+<details><summary>О компании</summary><aside><a href="#about">О Рапорто</a><a href="#security">Инфраструктура</a><a href="#steps">Как работает Рапорто</a></aside></details>
+<button>Карьера</button></nav>
+<div class="row"><button>Войти</button><a class="pill white" href="#contact">Подключиться</a></div>
+</header>
+<div class="hero row"><h1>Единая платформа<br>для СМС, мессенджеров,<br>push и верификации</h1>
+<div>Телепортируем 800 милионов сообщений<br>в месяц от бизнеса к нашим клиентам
+<div class="row"><a href="#contact" class="primary">Подключиться</a><a class="pill white" href="#p1">Смотреть продукты</a></div></div></div>
+</section>
+<section id="blog" class="carousel">
+<div class="row"><button class="blogcard white"><b>Р</b>Читать блог<small>ВСЕ СТАТЬИ　 ↗</small></button><div class="track"></div></div>
+</section>
+<div class="divider"></div>
+<section id="about">
+<div class="panel"><span>Платформа маркетинга</span><h3>Телепортируем<br>800 миллионов сообщений<br>в месяц от бизнеса<br>к нашим клиентам</h3><i></i></div>
+<img width="304" src="assets/art.png" alt="">
+</section>
+<div class="divider"></div>
+<div id="products"></div>
+<section id="security">
+<h2>Находим путь к вашим клиентам</h2>
+<p>Создаём инфраструктуру, которая помогает вашим<br>сообщениям находить дорогу к клиентам, даже когда<br>привычные маршруты недоступны.</p>
+<img src="assets/diagram.png" width="1296" alt="Система клиента передаёт сообщение платформе Рапорто. Платформа выбирает оператора связи, другой или запасной канал для доставки получателю.">
+<div class="cards"></div>
+<button class="action">Подробнее о безопасности</button>
+</section>
+<img src="assets/top.png" alt="">
+<section id="cases" class="carousel">
+<div class="row"><h2>Создаём истории,<br>которыми гордимся</h2><p>Эти компании доверили нам связь<br>со своими клиентами.</p></div>
+<div class="track"></div>
+<button class="action">Все кейсы</button>
+</section>
+<img src="assets/bottom.png" alt="">
+<section id="steps">
+<h2>Как работает<br>Рапорто</h2>
+<div class="docs"><button>↗　 ДОКУМЕНТАЦИЯ API</button><button>↗　 ПОДРОБНЫЕ ИНСТРУКЦИИ<br>　　 ДЛЯ РАЗРАБОТЧИКОВ</button></div>
+<ol></ol><div class="benefits row"></div>
+</section>
+<div class="divider"></div>
+<section id="contact">
+<form class="panel">
+<h2>Подключим Рапорто<br>под вашу задачу</h2>
+<p>Расскажите, какие сообщения нужно отправлять,<br>менеджер подберёт каналы и продукты<br>и расскажет, как подключиться</p>
+<div class="fields">
+<input name="name" autocomplete="name" required placeholder="Контактное лицо *">
+<input name="company" autocomplete="organization" placeholder="Компания">
+<input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 ()\-]{7,24}" placeholder="Телефон *">
+<input name="email" type="email" autocomplete="email" required placeholder="Email *">
+<textarea name="message" placeholder="Опишите задачу"></textarea>
+</div>
+<label><input required type="checkbox">Согласен на обработку персональных данных *</label>
+<label><input type="checkbox" name="newsletter">Согласен получать рассылку Рапорто</label>
+<button type="submit" class="pill">Отправить заявку</button>
+<div class="row"><button type="button" class="pill">Личный кабинет　　 ↗</button><button type="button" class="pill">Техподдержка　　 ↗</button><button type="button" class="pill">Академия Рапорто　　 ↗</button></div>
+</form>
+</section>
+<img src="assets/foot.png" alt="">
+<footer>
+<div class="columns">
+<div>Продукты<a href="#p1">Коммуникация с клиентами<br>и авторизация</a><a href="#p2">Привлечение клиентов<br>и монетизация аудитории</a><a href="#p3">Усилить работу других<br>продуктов Рапорто</a><a href="#products"><small>ВСЕ ПРОДУКТЫ　→</small></a></div>
+<div>Компания<a href="#about">О Рапорто</a><a href="#security">Безопасность</a><button>Карьера</button><a href="#blog">Блог</a></div>
+<div>Клиентам<button>Личный кабинет</button><button>Академия Рапорто</button><button>База знаний</button><button>Правовые документы</button><button>Rapporto.Tech</button></div>
+<div class="address"><h3>Подключиться<br>к платформе</h3><a href="tel:+74952605566">☎　+7 495 260-55-66</a><a href="mailto:info@rapporto.ru">✉　info@rapporto.ru</a><a class="primary" href="#contact">Подключиться</a></div>
+</div>
+<div class="legal row"><a href="#home"><img width="300" src="assets/logo.png" alt="Рапорто"></a><div>ИНН 7715710393<br>Москва, ул. Малая Дмитровка, д. 20</div><div><button>Политика конфиденциальности</button><br>© ООО «Раппорто», 2008–2026</div></div>
+</footer>
+</main>
+<dialog><button aria-label="Закрыть">×</button><h3></h3><p></p><a class="pill" href="#contact">Подключиться</a></dialog>
+<script src="app.js"></script>
+</body></html>
