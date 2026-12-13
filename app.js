@@ -19,7 +19,7 @@ $('#products').innerHTML = categories.map(([title,desc],i)=>`
 <section class="product" id="p${i+1}">
  <div class="dots">${'<i></i>'.repeat(i+1)}</div>
  <h2><em>0${i+1}</em>${title}</h2>
- <div class="caption"><small>■　 Прямой канал к клиенту</small><p>${desc}</p></div>
+ <div class="caption"><small>Прямой канал к клиенту</small><p>${desc}</p></div>
  <div class="cards">${(i===2?products.slice(5):products.slice(0,5).map(([t,d],j)=>[i&&!j?'СМС':t,d])).map(card).join('')}</div>
  <button class="action">Смотреть все</button>
 </section>`).join('')
@@ -45,8 +45,16 @@ const stories = ["Интегрировали СМС-рассылки с SAS CR
 const stats = [['Лэтуаль','В 4 раза','Быстрее готовят рассылку —<br>30 минут вместо двух часов.'],['Ростелеком','99,8%','Уровень доставки сервисных<br>сообщений.'],['Уралсиб','До 3 секунд','Среднее время доставки кода<br>подтверждения.']]
 $('#cases .track').innerHTML = stories.map((s,i)=>{
  const n=i, [name,metric,detail]=stats[n]
- return `<button class="story" data-case="${n}"><img src="assets/brand${n}.png" alt="${name}">${s}<h3>${metric}</h3><p>${detail}</p></button>`
+ return `<button class="story" data-case="${n}"><img src="assets/brand${n}.png" alt="${name}"><span>${s}</span><h3>${metric}</h3><p>${detail}</p></button>`
 }).join('')
+// Show the next slide at the right edge, without adding a duplicate tab stop.
+function addPeek(track){
+ const peek=track.firstElementChild.cloneNode(true)
+ peek.inert=true
+ peek.classList.add('peek')
+ track.append(peek)
+}
+addPeek($('#cases .track'))
 const caseDetails = [
  'Задача — сократить подготовку СМС-кампании.\n\nСвязали SAS CRM с платформой. Данные для отправки поступают автоматически, статусы доставки возвращаются в CRM.\n\nПодготовка занимает 30 минут вместо двух часов. Команда экономит 90 минут на каждой кампании.',
  'Задача — управлять сервисными и информационными рассылками в одном месте.\n\nОтправку уведомлений автоматизировали. По статусам доставки команда может проверять, какие сообщения дошли до абонентов.\n\nДоставка сервисных сообщений — 99,8%.',
@@ -55,26 +63,35 @@ const caseDetails = [
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 document.querySelectorAll('.carousel').forEach(section=>{
  const track=section.querySelector('.track')
- section.insertAdjacentHTML('beforeend','<div class="controls"><button aria-label="Назад">◀</button><button aria-label="Вперёд">▶</button></div>')
+ section.insertAdjacentHTML('beforeend','<div class="controls"><button aria-label="Назад"></button><button aria-label="Вперёд"></button></div>')
  let moving=false
  section.querySelectorAll('.controls button').forEach((btn,forward)=>btn.onclick=async()=>{
   if(moving)return
   moving=true
   const gap=parseFloat(getComputedStyle(track).columnGap)
   const step=track.firstElementChild.getBoundingClientRect().width+gap
+  track.querySelector(".peek")?.remove()
   const preview=track.firstElementChild.cloneNode(true)
   preview.inert=true
   track.scrollLeft=0
   if(forward)track.append(preview)
   else track.prepend(track.lastElementChild)
+  if(section.id==='cases'){
+   const tail=track.children[forward?1:0].cloneNode(true)
+   tail.inert=true
+   tail.classList.add('peek')
+   track.append(tail)
+  }
   const items=[...track.children]
   const animations=reduced.matches?[]:items.map(el=>el.animate([
     {transform:'translateX('+(forward?0:-step)+'px)'},
     {transform:'translateX('+(forward?-step:0)+'px)'}
   ],{duration:380,easing:'cubic-bezier(.22,.7,.25,1)'}))
   await Promise.allSettled(animations.map(a=>a.finished))
+  track.querySelector('.peek')?.remove()
   preview.remove()
   if(forward)track.append(track.firstElementChild)
+  if(section.id==='cases')addPeek(track)
   moving=false
  })
 })
