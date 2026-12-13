@@ -404,7 +404,7 @@ html.lenis{scroll-behavior:auto}
 
 
 /* Platform showcase */
-#about{padding:0;height:300vh}
+#about{padding:0;height:400vh}
 .showcase-pin{height:100vh;position:sticky;top:0;display:grid;place-items:center}
 .showcase{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(90%,1100px);height:min(550px,80vh);border-radius:12px;box-shadow:inset 0 0 0 2px #222}
 .showcase .panel{font:400 16px/20px Onest,Arial,sans-serif;padding:clamp(20px,6vh,48px) 0}
@@ -415,9 +415,16 @@ html.lenis{scroll-behavior:auto}
 .scenes svg{width:100%;height:100%;position:absolute;inset:0}
 .scenes{position:relative}
 .claims h3:not(:first-child),.scenes svg:not(:first-child){visibility:hidden}
-.claims .mask{display:inline-block;vertical-align:bottom;overflow:clip;overflow-clip-margin:1px}
+.claims .mask{display:inline-block;vertical-align:bottom;overflow:hidden}
 .claims .word{display:block}
 .meter{position:absolute;left:50%;bottom:clamp(20px,6vh,48px);transform:translateX(-50%);background:#242424;border-radius:20px;display:flex;align-items:center;gap:6px;padding:8px 12px}
 .meter b{display:block;width:5px;height:4px;background:#555;border-radius:1px;overflow:hidden}
-.meter em{display:block;background:white;width:100%;height:100%;transform-origin:left;transform:scaleX(0)}
+.meter em{display:block;opacity:0;background:white;width:100%;height:100%;transform-origin:left;transform:scaleX(0)}
 
+
+.meter b.current{width:46px}
+.meter .current em{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .meter b{transition:width .4s cubic-bezier(.65,0,.35,1)}
+ .meter em{transition:opacity .3s cubic-bezier(.65,0,.35,1)}
+}

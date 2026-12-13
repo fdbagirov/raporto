@@ -510,7 +510,7 @@ function setupMotion(){
 }
 if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
 
-// Derive artwork, masks and pagination from the same scroll position.
+// Scroll drives each illustration. Crossing a segment boundary cues the word masks.
 function platformShowcase(){
  const root=$('#about')
  const titles=[...root.querySelectorAll('h3')]
@@ -559,32 +559,45 @@ function platformShowcase(){
    for(const body of runners)body.setAttribute('transform',`translate(${x} ${.75*(Math.cos(4*Math.PI*p)-1)})`)
   }
  }
- const edge=.14
- function update(progress){
-  const pos=clamp(progress)*3
-  const active=Math.min(2,Math.floor(pos))
+ let active=-1
+ const easing='cubic-bezier(.65,0,.35,1)'
+ function select(next){
+  const prev=active
+  active=next
+  const animate=!reduced.matches&&prev>=0&&Math.abs(next-prev)===1&&
+   !views[prev].getAnimations().some(a=>a.playState==='running')
   titles.forEach((title,i)=>{
-   const view=views[i],bar=bars[i],local=pos-i
-   const enter=i===0?1:clamp((local+edge)/(2*edge))
-   const leave=i===2?0:clamp((local-1+edge)/(2*edge))
-   const selected=i===active
-   const show=reduced.matches?selected:enter>0&&leave<1
+   const view=views[i],selected=i===next
+   const switching=animate&&(selected||i===prev)
    title.setAttribute('aria-hidden',String(!selected))
-   title.style.visibility=view.style.visibility=show?'visible':'hidden'
-   const weight=reduced.matches?Number(selected):ease(enter)-ease(leave)
-   bar.style.width=(5+41*weight)+'px'
-   bar.firstElementChild.style.transform='scaleX('+clamp(local)+')'
-   const start=i===0?0:edge, end=i===2?1:1-edge
-   const p=clamp((local-start)/(end-start))
-   draw(i,reduced.matches?[0,0,.5][i]:p)
-   const shift=reduced.matches?0:1-ease(enter)-ease(leave)
-   view.style.transform=`translateY(${shift*72}%)`
-   title.style.transform=`translateY(${shift*128}%)`
+   bars[i].classList.toggle('current',selected)
+   for(const el of [view,...words[i]])el.getAnimations().forEach(a=>a.cancel())
+   title.style.visibility=view.style.visibility=selected||switching?'visible':'hidden'
+   if(!switching)return
    words[i].forEach((word,k)=>{
-    const delay=.12*k/Math.max(1,words[i].length-1)
-    const offset=1-ease((enter-delay)/.88)-ease((leave-delay)/.88)
-    word.style.transform='translateY('+(reduced.matches?0:offset*26)+'%)'
+    word.animate([
+     {transform:selected?'translateY(105%)':'translateY(0)'},
+     {transform:selected?'translateY(0)':'translateY(-105%)'}
+    ],{duration:350,delay:k*10+(selected?100:0),easing,fill:'both'})
    })
+   // Exchange scenes in place so the artwork never flies across the panel.
+   const fade=view.animate(selected?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],
+    {duration:420,delay:selected?140:0,easing:'cubic-bezier(.42,0,.58,1)',fill:'both'})
+   fade.onfinish=()=>{
+    if(fade.playState!=='finished')return
+    if(active!==i)title.style.visibility=view.style.visibility='hidden'
+    fade.cancel()
+   }
+  })
+ }
+ function update(progress){
+  const pos=clamp(progress)*titles.length
+  const next=Math.min(titles.length-1,Math.floor(pos))
+  if(active!==next)select(next)
+  bars.forEach((bar,i)=>{
+   const p=clamp(pos-i)
+   bar.firstElementChild.style.transform='scaleX('+p+')'
+   draw(i,reduced.matches?[0,0,.5][i]:p)
   })
  }
  function measure(){
@@ -599,6 +612,6 @@ function platformShowcase(){
   addEventListener('scroll',measure,{passive:true})
   addEventListener('resize',measure)
  }
- reduced.addEventListener('change',measure)
+ reduced.addEventListener('change',()=>{active=-1;measure()})
 }
 platformShowcase()
