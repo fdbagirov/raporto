@@ -256,7 +256,9 @@ function pixelEdge(img){
  const reverse=img.src.endsWith('bottom.png')
  const h=canvas.height
  // Lowercase marks round tiles. The bottom seam mirrors the entrance.
- const grid=img.src.endsWith('foot.png')?[
+ const footer=img.src.endsWith('foot.png')
+ const origin=footer?724.5:719.5
+ const grid=footer?[
   '...v......y..........y..','....Y.YY.V....v....y....','..VYv.....Y...........Y.',
   'vYy.Y.......YY....V..vyV','.Y.YV.YY.VY..VVYYYYV..Y.'
  ]:[
@@ -267,15 +269,14 @@ function pixelEdge(img){
  // Precompute discrete color changes. Scrolling backwards uses the same
  // event times, including the short purple state between the two backgrounds.
  const yellow='#ffb200',purple='#7d66fe'
- const from=reverse?yellow:null,to=reverse?null:yellow
  const tiles=[]
  const seed=reverse?17:img.src.endsWith('foot.png')?41:7
  grid.forEach((line,row)=>{
   for(let col=0;col<line.length;col++){
    const symbol=line[col]
-   const x=Math.round(719.5+(col-12)*61.44)
+   const x=Math.round(origin+(col-12)*61.44)
    const y=Math.round(row*h/5)
-   const width=Math.round(719.5+(col-11)*61.44)-x
+   const width=Math.round(origin+(col-11)*61.44)-x
    const height=Math.round((row+1)*h/5)-y
    const hash=n=>((col*37+row*23+col*row*13+seed+n*17)**2%251)/251
    const arrival=.01+(4-row)*.115+hash(0)*.31
@@ -287,17 +288,20 @@ function pixelEdge(img){
  })
  let previous=-1
  function render({progress}){
-  if(!ctx)return
-  const frame=Math.round(progress*120)
+  if(!ctx||!img.naturalWidth)return
+  // Finish near the viewport centre and hold the original artwork on exit.
+  const frame=Math.min(120,Math.round(progress*120/.48))
   if(frame===previous)return
   previous=frame
   const p=frame/120
   ctx.clearRect(0,0,1440,h)
+  ctx.drawImage(img,0,0,1440,h)
   for(const {x,y,width,height,enter,exit,circle} of tiles){
-   const active=p>=enter&&p<exit
-   const color=p<enter?from:active?purple:to
-   if(!color)continue
-   ctx.fillStyle=color
+   if(p>=exit)continue
+   ctx.clearRect(x,y,width,height)
+   const active=p>=enter
+   if(!active&&!reverse)continue
+   ctx.fillStyle=active?purple:yellow
    if(active&&circle){
     ctx.beginPath()
     ctx.arc(x+width/2,y+height/2,30.72,0,Math.PI*2)
