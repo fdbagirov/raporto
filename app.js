@@ -510,7 +510,7 @@ function setupMotion(){
 }
 if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
 
-// Scroll selects the scene. Its local clock stays independent of wheel velocity.
+// Derive artwork, masks and pagination from the same scroll position.
 function platformShowcase(){
  const root=$('#about')
  const titles=[...root.querySelectorAll('h3')]
@@ -533,84 +533,59 @@ function platformShowcase(){
   }
   return [...title.querySelectorAll('.word')]
  })
- let lastChange=-Infinity, current=-1, visible=false, frame=0, last=0
- const clock=[0,0,0]
- const ease='cubic-bezier(.65,0,.35,1)'
- function draw(i,time){
-  const t=time%[6,6,8][i]
-  const smooth=x=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)))
+ const marker=root.querySelector('.traveller'),cells=root.querySelectorAll('[data-cell]')
+ const orbit=root.querySelector('.orbit'),runners=root.querySelectorAll('.runner')
+ const path=[4,3,8,7,12,11,16,15,20]
+ const clamp=x=>Math.max(0,Math.min(1,x))
+ const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
+ function draw(i,p){
   if(i===0){
-   const path=[4,3,8,7,12,11,16,15,20]
-   const p=Math.max(0,Math.min(8,(t-.32)/.49))
-   const a=path[Math.floor(p)],b=path[Math.ceil(p)],u=smooth(p%1)
-   const x=t>=5?249.06:62.265*((a%5)*(1-u)+(b%5)*u)
-   const y=t>=5?0:62.265*(Math.floor(a/5)*(1-u)+Math.floor(b/5)*u)
-   const size=1-smooth((t-4.47)/.49)+smooth((t-5.1)/.65)
-   marker.setAttribute('transform',`translate(${x+27.455} ${y+27.455}) scale(${size}) translate(-27.455 -27.455)`)
+   const step=p*8
+   const a=path[Math.floor(step)],b=path[Math.ceil(step)],u=ease(step%1)
+   const x=62.265*((a%5)*(1-u)+(b%5)*u)
+   const y=62.265*(Math.floor(a/5)*(1-u)+Math.floor(b/5)*u)
+   marker.setAttribute('transform',`translate(${x} ${y})`)
    for(const cell of cells){
     const j=+cell.dataset.cell
-    const radius=27.455*(1-smooth((t-.17-j*.49)/.15)+smooth((t-3.99-j*.115)/.57))
-    cell.setAttribute('rx',radius)
+    cell.setAttribute('rx',27.455*(1-ease((step-j+.26)/.26)))
    }
   }else if(i===1){
-   const angle=180*(smooth((t-.2)/2.6)+smooth((t-3.2)/2.6))
-   orbit.setAttribute('transform',`rotate(${angle} 329 266.5)`)
+   orbit.setAttribute('transform',`rotate(${180*ease(p)} 329 266.5)`)
   }else{
-   const p=Math.max(0,Math.min(1,((t<4?t:8-t)-.08)/3.84))
    // Invert the x coordinate of Figma's cubic-bezier(.25,0,.75,1).
    let u=p
    for(let j=0;j<4;j++)u-=(u*(.75+u*(.75-.5*u))-p)/(.75+1.5*u*(1-u))
    const x=140*u*u*(3-2*u)-70
-   for(const body of runners)body.setAttribute('transform',`translate(${x} ${.75*(Math.cos(Math.PI*t)-1)})`)
+   for(const body of runners)body.setAttribute('transform',`translate(${x} ${.75*(Math.cos(4*Math.PI*p)-1)})`)
   }
  }
- const marker=root.querySelector('.traveller'),cells=root.querySelectorAll('[data-cell]')
- const orbit=root.querySelector('.orbit'),runners=root.querySelectorAll('.runner')
- function tick(now){
-  if(last)clock[current]+=Math.min(.08,(now-last)/1000)
-  last=now
-  draw(current,clock[current])
-  frame=requestAnimationFrame(tick)
- }
- function playback(){
-  cancelAnimationFrame(frame)
-  last=0
-  if(visible&&!document.hidden&&!reduced.matches&&current>=0)frame=requestAnimationFrame(tick)
- }
- function change(next){
-  const prev=current
-  current=next
-  const now=performance.now()
-  const animate=prev>=0&&Math.abs(next-prev)===1&&!reduced.matches&&now-lastChange>430
-  lastChange=now
-  const sign=next>prev?1:-1
-  titles.forEach((title,i)=>{
-   const view=views[i],active=i===next,leaving=i===prev
-   const show=active||animate&&leaving
-   bars[i].classList.toggle('current',active)
-   title.setAttribute('aria-hidden',String(!active))
-   title.style.visibility=view.style.visibility=show?'visible':'hidden'
-   for(const el of [view,...words[i]])el.getAnimations().forEach(a=>a.cancel())
-   if(!animate||!show)return
-   words[i].forEach((w,k)=>w.animate([
-    {transform:'translateY('+(active?sign*106:0)+'%)'},
-    {transform:'translateY('+(active?0:-sign*106)+'%)'}
-   ],{duration:350,easing:ease,delay:(active?100:0)+10*k,fill:'both'}))
-   const top='inset(0 0 100% 0)',bottom='inset(100% 0 0 0)',full='inset(0 0 0 0)'
-   const cut=view.animate(active?[{clipPath:sign>0?bottom:top},{clipPath:full}]:
-    [{clipPath:full},{clipPath:sign>0?top:bottom}],{duration:500,easing:ease,fill:'both'})
-   cut.onfinish=()=>{
-    if(cut.playState==='finished'&&current!==i&&leaving)title.style.visibility=view.style.visibility='hidden'
-   }
-  })
-  if(!reduced.matches)draw(next,clock[next])
-  playback()
- }
+ const edge=.14
  function update(progress){
-  const pos=Math.max(0,Math.min(3,progress*3))
-  const next=Math.min(2,Math.floor(pos))
-  if(current!==next)change(next)
-  bars.forEach((bar,i)=>bar.firstElementChild.style.transform='scaleX('+(i===next?pos-next:0)+')')
+  const pos=clamp(progress)*3
+  const active=Math.min(2,Math.floor(pos))
+  titles.forEach((title,i)=>{
+   const view=views[i],bar=bars[i],local=pos-i
+   const enter=i===0?1:clamp((local+edge)/(2*edge))
+   const leave=i===2?0:clamp((local-1+edge)/(2*edge))
+   const selected=i===active
+   const show=reduced.matches?selected:enter>0&&leave<1
+   title.setAttribute('aria-hidden',String(!selected))
+   title.style.visibility=view.style.visibility=show?'visible':'hidden'
+   const weight=reduced.matches?Number(selected):ease(enter)-ease(leave)
+   bar.style.width=(5+41*weight)+'px'
+   bar.firstElementChild.style.transform='scaleX('+clamp(local)+')'
+   const start=i===0?0:edge, end=i===2?1:1-edge
+   const p=clamp((local-start)/(end-start))
+   draw(i,reduced.matches?[0,0,.5][i]:p)
+   const shift=reduced.matches?0:1-ease(enter)-ease(leave)
+   view.style.transform=`translateY(${shift*72}%)`
+   title.style.transform=`translateY(${shift*128}%)`
+   words[i].forEach((word,k)=>{
+    const delay=.12*k/Math.max(1,words[i].length-1)
+    const offset=1-ease((enter-delay)/.88)-ease((leave-delay)/.88)
+    word.style.transform='translateY('+(reduced.matches?0:offset*26)+'%)'
+   })
+  })
  }
  function measure(){
   const box=root.getBoundingClientRect()
@@ -624,8 +599,6 @@ function platformShowcase(){
   addEventListener('scroll',measure,{passive:true})
   addEventListener('resize',measure)
  }
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;playback()}).observe(root)
- document.addEventListener('visibilitychange',playback)
- reduced.addEventListener('change',playback)
+ reduced.addEventListener('change',measure)
 }
 platformShowcase()
