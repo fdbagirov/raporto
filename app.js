@@ -259,49 +259,51 @@ function pixelEdge(img){
   'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
  ]
  if(reverse)grid.reverse()
- // Each occupied cell owns a separate interval. Interleave adjacent
- // rows without changing the order when the scroll direction reverses.
+ // Precompute discrete color changes. Scrolling backwards uses the same
+ // event times, including the short purple state between the two backgrounds.
+ const yellow='#ffb200',purple='#7d66fe'
+ const from=reverse?yellow:null,to=reverse?null:yellow
  const tiles=[]
  const seed=reverse?17:img.src.endsWith('foot.png')?41:7
  grid.forEach((line,row)=>{
   for(let col=0;col<line.length;col++){
    const symbol=line[col]
-   if(symbol==='.')continue
    const x=Math.round(719.5+(col-12)*61.44)
    const y=Math.round(row*h/5)
    const width=Math.round(719.5+(col-11)*61.44)-x
    const height=Math.round((row+1)*h/5)-y
-   const offset=((col*37+row*19+col*row*11+seed)%61)/61
-   tiles.push({x,y,width,height,order:4-row+offset*1.8,
-    circle:symbol===symbol.toLowerCase(),color:symbol.toUpperCase()==='Y'?'#ffb200':'#7d66fe'})
+   const hash=n=>((col*37+row*23+col*row*13+seed+n*17)**2%251)/251
+   const arrival=.01+(4-row)*.115+hash(0)*.31
+   const accent=symbol==='y'||symbol.toUpperCase()==='V'||hash(1)<.38
+   const hold=accent ? .07+hash(2)*.14:0
+   tiles.push({x,y,width,height,enter:arrival,exit:arrival+hold,
+    circle:symbol==='v'||symbol==='y'})
   }
  })
- tiles.sort((a,b)=>a.order-b.order)
  let previous=-1
- function render({progress:p}){
+ function render({progress}){
   if(!ctx)return
-  const cursor=p*tiles.length
-  if(previous===cursor)return
-  previous=cursor
+  const frame=Math.round(progress*120)
+  if(frame===previous)return
+  previous=frame
+  const p=frame/120
   ctx.clearRect(0,0,1440,h)
-  for(let i=0;i<cursor;i++){
-   const {x,y,width,height,circle,color}=tiles[i]
-   const t=Math.min(1,cursor-i)
-   const scale=1-(1-t)**2
-   const w=Math.round(width*scale),heightNow=Math.round(height*scale)
-   const left=x+Math.round((width-w)/2),top=y+height-heightNow
+  for(const {x,y,width,height,enter,exit,circle} of tiles){
+   const active=p>=enter&&p<exit
+   const color=p<enter?from:active?purple:to
+   if(!color)continue
    ctx.fillStyle=color
-   if(circle){
+   if(active&&circle){
     ctx.beginPath()
-    ctx.arc(x+width/2,top+heightNow/2,30.72*scale,0,2*Math.PI)
+    ctx.arc(x+width/2,y+height/2,30.72,0,Math.PI*2)
     ctx.fill()
-   }else ctx.fillRect(left,top,w,heightNow)
+   }else ctx.fillRect(x,y,width,height)
   }
   wrap.classList.add('ready')
  }
- const trigger=ScrollTrigger.create({trigger:wrap,start:'bottom bottom',end:'bottom 40%',scrub:.18,
-  animation:gsap.to({progress:0},{progress:1,ease:'none',onUpdate(){render(this.targets()[0])}})})
- const ready=()=>render(trigger.animation.targets()[0])
+ const trigger=ScrollTrigger.create({trigger:wrap,start:'top 96%',end:'bottom 5%',
+  onUpdate:render,onRefresh:render})
+ const ready=()=>render(trigger)
  img.addEventListener('load',ready)
  ready()
  return ()=>{img.removeEventListener('load',ready);wrap.replaceWith(img)}
