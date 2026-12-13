@@ -69,7 +69,7 @@ document.querySelectorAll('.carousel').forEach(section=>{
   if(moving)return
   moving=true
   const gap=parseFloat(getComputedStyle(track).columnGap)
-  const step=track.firstElementChild.getBoundingClientRect().width+gap
+  const step=parseFloat(getComputedStyle(track.firstElementChild).width)+gap
   track.querySelector(".peek")?.remove()
   const preview=track.firstElementChild.cloneNode(true)
   preview.inert=true
@@ -81,6 +81,7 @@ document.querySelectorAll('.carousel').forEach(section=>{
    tail.inert=true
    tail.classList.add('peek')
    track.append(tail)
+   if(!forward){const extra=track.children[1].cloneNode(true);extra.classList.add('tail-copy');extra.inert=true;track.append(extra)}
   }
   const items=[...track.children]
   const animations=reduced.matches?[]:items.map(el=>el.animate([
@@ -90,6 +91,7 @@ document.querySelectorAll('.carousel').forEach(section=>{
   await Promise.allSettled(animations.map(a=>a.finished))
   track.querySelector('.peek')?.remove()
   preview.remove()
+  track.querySelector('.tail-copy')?.remove()
   if(forward)track.append(track.firstElementChild)
   if(section.id==='cases')addPeek(track)
   moving=false
@@ -101,13 +103,27 @@ $('ol').innerHTML = [
  ['Подключение','Настраиваем нужные каналы: по API<br>или через веб-интерфейс'],
  ['Запуск и сопровождение','Вы начинаете отправку, менеджер рядом']
 ].map(([title,d],i)=>`<li data-step="${i+1}"><h3>${title}</h3><p>${d}</p></li>`).join('')
+const stepList=$('#steps ol')
+const steps=[...stepList.children]
 function highlight(){
- const steps=[...document.querySelectorAll('li')]
- const index=steps.findLastIndex(el=>el.getBoundingClientRect().top<innerHeight*.45)
- steps.forEach((el,i)=>el.classList.toggle('active',i===Math.max(0,index)))
+ const top=stepList.getBoundingClientRect().top
+ if(top>innerHeight+20||top<-1300)return
+ const heights=steps.map(el=>el.offsetTop)
+ const weights=heights.map((offset,i)=>{
+  if(!i)return 1
+  const p=Math.min(1,Math.max(0,(Math.min(innerHeight*.47,370)-top-offset)/190))
+  return p*p*(3-2*p)
+ })
+ steps.forEach((el,i)=>{
+  const strength=weights[i]-(weights[i+1]||0)
+  el.style.setProperty('--visibility',(.31+.69*strength).toFixed(3))
+  el.classList.toggle('active',strength>=.5)
+ })
 }
 highlight()
 window.addEventListener('scroll',highlight,{passive:true})
+window.addEventListener('resize',highlight)
+window.addEventListener('load',highlight)
 $('.benefits').innerHTML = [
  ['Личный кабинет','Отчёты и дашборды: что отправлено, что нет, сколько потрачено'],
  ['Персональный<br>менеджер','Закреплён за вашей компанией'],
@@ -160,7 +176,7 @@ function animateWave(){
  const ctx=canvas.getContext('2d',{alpha:false})
  if(!ctx||!window.IntersectionObserver)return
  const source=new Image()
- const narrow=matchMedia('(max-width:1100px)')
+
  const cycle=12000
  const tau=2*Math.PI
  let visible=false,frame=0,last=0,elapsed=0
@@ -169,7 +185,6 @@ function animateWave(){
  canvas.hidden=true
  canvas.setAttribute('aria-hidden','true')
  canvas.style.cssText='position:absolute;left:0;width:100%;height:auto;pointer-events:none'
- function position(){canvas.style.top=narrow.matches?'20px':'0'}
  function draw(ms){
   const phase=tau*ms/cycle
   ctx.fillStyle='#090909'
@@ -204,10 +219,8 @@ function animateWave(){
   tick(last)
  }
  source.onload=()=>{
-  position()
   draw(0)
   home.prepend(canvas)
-  narrow.addEventListener('change',position)
   reduced.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
   new IntersectionObserver(([entry])=>{
@@ -219,13 +232,77 @@ function animateWave(){
 }
 animateWave()
 
+
+function pixelEdge(img){
+ const wrap=document.createElement('div')
+ wrap.className='pixel-edge'
+ img.before(wrap)
+ const canvas=document.createElement('canvas')
+ canvas.width=1440
+ canvas.height=Number(img.getAttribute('height'))
+ canvas.setAttribute('aria-hidden','true')
+ wrap.append(img,canvas)
+ const ctx=canvas.getContext('2d')
+ const reverse=img.src.endsWith('bottom.png')
+ const h=canvas.height
+ // Lowercase marks round tiles. The bottom seam mirrors the entrance.
+ const grid=img.src.endsWith('foot.png')?[
+  '...v......y..........y..','....Y.YY.V....v....y....','..VYv.....Y...........Y.',
+  'vYy.Y.......YY....V..vyV','.Y.YV.YY.VY..VVYYYYV..Y.'
+ ]:[
+  '...v......y..........y..','....Y.YY.Y....v....Y....','..VYy.....Y...........Y.',
+  'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
+ ]
+ if(reverse)grid.reverse()
+ let previous=-1
+ function render({progress:p}){
+  if(!img.naturalWidth||!ctx)return
+  const frame=Math.round(p*120)
+  if(frame===previous)return
+  previous=frame
+  ctx.clearRect(0,0,1440,h)
+  ctx.fillStyle='#ffb200'
+  // Preserve the artwork's exact 61.44px grid and cropped outer columns.
+  for(let i=0;i<24;i++){
+   const x=Math.max(0,Math.round(719.5+(i-12)*61.44))
+   const w=Math.min(1440,Math.round(719.5+(i-11)*61.44))-x
+   const phase=(i*7%13)/13
+   const local=gsap.utils.clamp(0,1,(frame/120-phase*.23)/.77)
+   const shift=Math.round((1-2*local)*(1+i%2))
+   for(let row=0;row<5;row++){
+    const source=row-shift
+    const tile=grid[source]?.[i]??((reverse?source<0:source>=5)?'Y':'.')
+    if(tile==='.')continue
+    const y=Math.round(row*h/5)
+    const height=Math.round((row+1)*h/5)-y
+    ctx.fillStyle=tile.toUpperCase()==='Y'?'#ffb200':'#7d66fe'
+    if(tile===tile.toUpperCase())ctx.fillRect(x,y,w,height)
+    else{
+     ctx.beginPath()
+     ctx.arc(719.5+(i-11.5)*61.44,y+height/2,30.72,0,Math.PI*2)
+     ctx.fill()
+    }
+   }
+  }
+  wrap.classList.add('ready')
+ }
+ const trigger=ScrollTrigger.create({trigger:wrap,start:'top bottom',end:'bottom top',onUpdate:render,onRefresh:render})
+ const ready=()=>render(trigger)
+ img.addEventListener('load',ready)
+ ready()
+ return ()=>{img.removeEventListener('load',ready);wrap.replaceWith(img)}
+}
+
 function setupMotion(){
  gsap.registerPlugin(ScrollTrigger)
  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
   const lenis=new Lenis({lerp:.115,anchors:true,prevent:el=>el.tagName==='DIALOG'})
   const tick=t=>lenis.raf(t*1000)
   gsap.ticker.add(tick)
+  const refresh=()=>{lenis.resize();ScrollTrigger.refresh();highlight()}
+  document.fonts.addEventListener('loadingdone',refresh)
   lenis.on('scroll',ScrollTrigger.update)
+  const edges=gsap.utils.toArray('main>img').map(pixelEdge)
   const layers=gsap.utils.toArray('.product').map(section=>{
    const layer=document.createElement('div')
    layer.className='motion-layer'
@@ -268,7 +345,7 @@ function setupMotion(){
    document.body.append(svg)
    const path=svg.querySelector('path')
    function paint({progress:p}){
-    if(p===1){title.style.clipPath='';return}
+    if(p>=.999){title.style.clipPath='';return}
     const step=12,w=title.clientWidth,h=title.clientHeight
     let d='M0 0'
     for(let x=0;x<w+step;x+=step){
@@ -281,11 +358,13 @@ function setupMotion(){
     path.setAttribute('d',d)
     title.style.clipPath='url(#'+id+')'
    }
-   ScrollTrigger.create({trigger:title,start:'top 96%',end:'top 73%',onUpdate:paint,onRefresh:paint})
+   ScrollTrigger.create({trigger:title.closest('.step-rail')||title,start:'top 100%',end:'top 82%',onUpdate:paint,onRefresh:paint})
    return ()=>{svg.remove();title.style.clipPath=''}
   })
   ScrollTrigger.refresh()
+  highlight()
   return ()=>{
+   document.fonts.removeEventListener('loadingdone',refresh)
    gsap.ticker.remove(tick)
    lenis.destroy()
    ScrollTrigger.removeEventListener('refreshInit',measure)
@@ -297,6 +376,7 @@ function setupMotion(){
     anchor.remove()
     layer.replaceWith(section)
    })
+   edges.forEach(clear=>clear())
    masks.forEach(clear=>clear())
   }
  })
