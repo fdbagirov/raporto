@@ -111,22 +111,44 @@ $('ol').innerHTML = [
 ].map(([title,d],i)=>`<li data-step="${i+1}"><h3>${title}</h3><p>${d}</p></li>`).join('')
 const stepList=$('#steps ol')
 const steps=[...stepList.children]
+// Keep the line, markers and copy on a single reversible scroll position.
+const clampStep=value=>Math.max(0,Math.min(1,value))
+const easeStep=value=>{
+ const t=clampStep(value)
+ return t*t*(3-2*t)
+}
+let lastStepFrame
 function highlight(){
- const top=stepList.getBoundingClientRect().top
- if(top>innerHeight+20||top < -stepList.offsetHeight)return
- const scale=stepList.offsetHeight/1184
- const heights=steps.map(el=>el.offsetTop)
- const weights=heights.map((offset,i)=>{
-  if(!i)return 1
-  const p=Math.min(1,Math.max(0,(Math.min(innerHeight*.47,370*scale)-top-offset)/(190*scale)))
-  return p*p*(3-2*p)
- })
- steps.forEach((el,i)=>{
-  const strength=weights[i]-(weights[i+1]||0)
-  el.style.setProperty('--visibility',(.31+.69*strength).toFixed(3))
-  el.classList.toggle('active',strength>=.5)
+ const {top,height}=stepList.getBoundingClientRect()
+ if(!height)return
+ const unit=height/74
+ const cursor=Math.min(innerHeight*.35,19*unit)-top
+ const fill=clampStep(cursor/height)
+ // Skip repeated writes while the section is outside the viewport.
+ const frame=fill+':'+height+':'+innerHeight
+ if(frame===lastStepFrame)return
+ lastStepFrame=frame
+ const centers=steps.map(step=>step.offsetTop+1.25*unit)
+ const handoff=Math.min(12*unit,innerHeight*.24)
+ const travel=Math.min(2.5*unit,innerHeight*.055)
+ const transitions=centers.map((center,i)=>i?(cursor-center)/handoff+.68:2)
+ stepList.style.setProperty('--progress',fill.toFixed(5))
+ steps.forEach((step,i)=>{
+  const enter=transitions[i],exit=transitions[i+1]??-1
+  const titleIn=easeStep(enter/.84),titleOut=easeStep(exit/.84)
+  const copyIn=easeStep((enter-.16)/.84),copyOut=easeStep((exit-.16)/.84)
+  const set=(name,value)=>step.style.setProperty(name,value.toFixed(4))
+  set('--title-opacity',.32+.68*(titleIn-titleOut))
+  set('--copy-opacity',.32+.68*(copyIn-copyOut))
+  set('--title-y',travel*(1-titleIn-titleOut))
+  set('--copy-y',travel*(1-copyIn-copyOut))
+  const focus=easeStep((enter-.28)/.44)-easeStep((exit-.28)/.44)
+  set('--focus',focus)
+  step.style.setProperty('--ink',focus>.39?'#101010':'#fff')
+  step.classList.toggle('active',enter>=.5&&exit<.5)
  })
 }
+reduced.addEventListener('change',highlight)
 highlight()
 window.addEventListener('scroll',highlight,{passive:true})
 window.addEventListener('resize',highlight)
