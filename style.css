@@ -30,7 +30,7 @@ nav{position:absolute;left:50%;transform:translateX(-50%);background:var(--panel
 nav>a,nav>button,summary{display:block;padding:0.75rem 1.5rem;border-radius:2.5rem}
 summary{list-style:none}
 
-nav details:first-child summary,nav>*:hover,details[open]{background:#242424;border-radius:2.5rem}
+nav>*:hover,details[open]{background:#242424;border-radius:2.5rem}
 aside{position:absolute;top:4rem;background:#1b1b1b;padding:0.75rem;border-radius:1rem}
 aside a{display:block;padding:0.625rem}
 .hero{position:absolute;bottom:2.5rem;left:var(--edge);right:var(--edge);align-items:flex-end}
@@ -99,7 +99,7 @@ strong{color:white;font-weight:400}
 #cases .controls{bottom:6.5rem;right:3.5rem}
 #cases .controls button{background:#0002}
 #steps{height:107rem;padding-inline:4rem}
-.docs{position:absolute;top:40.25rem;display:grid;gap:1.5rem}
+.docs{display:grid;gap:1.5rem}
 .docs button{font:0.75rem/1rem monospace}
 ol{position:absolute;top:6.25rem;left:50%;right:var(--edge);border-left:1px solid #292929;padding-left:6.25rem;height:74rem;list-style:none}
 li{width:100%;height:18.75rem;position:relative;color:#999;transition:color .3s}
@@ -372,16 +372,18 @@ html.lenis{scroll-behavior:auto}
 .motion-layer{isolation:isolate}
 
 .step-rail{height:74rem;width:47%}
-.step-intro{display:contents}
-.step-intro h2,.step-intro .docs{position:sticky;top:min(6.25rem,11vh)}
-.step-intro .docs{--gap:clamp(13.75rem,calc(100vh - 15.75rem),34rem);top:calc(min(6.25rem,11vh) + var(--gap));margin-top:calc(var(--gap) - 6.5rem)}
+.step-intro{
+ position:sticky;top:min(6.25rem,11vh);
+ display:grid;grid-template-rows:minmax(min-content,clamp(13.75rem,100vh - 15.75rem,34rem)) auto;
+ row-gap:0;align-items:start;
+}
+.step-intro h2{padding-bottom:2rem}
 #steps li{opacity:var(--visibility,1);transition:none;color:white}
 #steps li p{color:inherit}
 #steps li:before{transition:background-color .2s,border-radius .2s,color .2s}
-@media(prefers-reduced-motion:reduce){.step-intro h2,.step-intro .docs{position:static}#steps li{opacity:1}}
+@media(prefers-reduced-motion:reduce){.step-intro{position:static}#steps li{opacity:1}}
 
-.pixel-edge.ready canvas{height:calc(100% + 1px)}
-#cases+.pixel-edge.ready canvas{top:-1px}
+.pixel-edge.ready{overflow:clip}
 
 .signal-char{position:relative}
 .signal-char canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:visible;pointer-events:none}

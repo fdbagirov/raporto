@@ -245,81 +245,87 @@ animateWave()
 
 
 function pixelEdge(img){
+ const canvas=document.createElement('canvas')
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return ()=>{}
  const wrap=document.createElement('div')
  wrap.className='pixel-edge'
- img.before(wrap)
- const canvas=document.createElement('canvas')
- canvas.width=1440
- canvas.height=Number(img.getAttribute('height'))
  canvas.setAttribute('aria-hidden','true')
+ img.before(wrap)
  wrap.append(img,canvas)
- const ctx=canvas.getContext('2d')
- const reverse=img.src.endsWith('bottom.png')
- const h=canvas.height
- // Lowercase marks round tiles. The bottom seam mirrors the entrance.
+
+ // Each occupied cell of the Figma artwork is one independent shape.
+ // Lowercase symbols are circles. The exit mirrors the entrance vertically.
  const footer=img.src.endsWith('foot.png')
+ const reverse=img.src.endsWith('bottom.png')
  const origin=footer?724.5:719.5
  const grid=footer?[
-  '...v......y..........y..','....Y.YY.V....v....y....','..VYv.....Y...........Y.',
+  '...v......y..........y..','....Y.YY.V....v....Y....','..VYv.....Y...........Y.',
   'vYy.Y.......YY....V..vyV','.Y.YV.YY.VY..VVYYYYV..Y.'
  ]:[
   '...v......y..........y..','....Y.YY.Y....v....Y....','..VYy.....Y...........Y.',
   'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
  ]
  if(reverse)grid.reverse()
- // Precompute discrete color changes. Scrolling backwards uses the same
- // event times, including the short purple state between the two backgrounds.
- const yellow='#ffb200',purple='#7d66fe'
  const tiles=[]
- const seed=reverse?17:img.src.endsWith('foot.png')?41:7
- grid.forEach((line,row)=>{
-  for(let col=0;col<line.length;col++){
-   const symbol=line[col]
-   const x=Math.round(origin+(col-12)*61.44)
-   const y=Math.round(row*h/5)
-   const width=Math.round(origin+(col-11)*61.44)-x
-   const height=Math.round((row+1)*h/5)-y
-   const hash=n=>((col*37+row*23+col*row*13+seed+n*17)**2%251)/251
-   const arrival=.01+(4-row)*.115+hash(0)*.31
-   const accent=symbol==='y'||symbol.toUpperCase()==='V'||hash(1)<.38
-   const hold=accent ? .07+hash(2)*.14:0
-   tiles.push({x,y,width,height,enter:arrival,exit:arrival+hold,
-    circle:symbol==='v'||symbol==='y'})
+ const duration=.24
+ for(let row=4;row>=0;row--){
+  const columns=[]
+  for(let col=0;col<grid[row].length;col++){
+   if(grid[row][col]!=='.')columns.push(col)
   }
- })
- let previous=-1
- function render({progress}){
-  if(!ctx||!img.naturalWidth)return
-  // Finish near the viewport centre and hold the original artwork on exit.
-  const frame=Math.min(120,Math.round(progress*120/.48))
-  if(frame===previous)return
-  previous=frame
-  const p=frame/120
-  ctx.clearRect(0,0,1440,h)
-  ctx.drawImage(img,0,0,1440,h)
-  for(const {x,y,width,height,enter,exit,circle} of tiles){
-   if(p>=exit)continue
-   ctx.clearRect(x,y,width,height)
-   const active=p>=enter
-   if(!active&&!reverse)continue
-   ctx.fillStyle=active?purple:yellow
-   if(active&&circle){
-    ctx.beginPath()
-    ctx.arc(x+width/2,y+height/2,30.72,0,Math.PI*2)
-    ctx.fill()
-   }else ctx.fillRect(x,y,width,height)
-  }
-  wrap.classList.add('ready')
+  columns.forEach((col,i)=>{
+   const symbol=grid[row][col]
+   // Overlap adjacent rows, keeping a stable left-to-right order within each.
+   const start=(4-row)*.15+.16*i/Math.max(1,columns.length-1)
+   tiles.push({col,row,start,round:symbol===symbol.toLowerCase(),
+    color:symbol.toUpperCase()==='Y'?'#ffb200':'#7d66fe'})
+  })
  }
- const trigger=ScrollTrigger.create({trigger:wrap,start:'top 96%',end:'bottom 5%',
-  onUpdate:render,onRefresh:render})
- const ready=()=>render(trigger)
- img.addEventListener('load',ready)
- ready()
- return ()=>{img.removeEventListener('load',ready);wrap.replaceWith(img)}
+ const state={progress:0}
+ function render(){
+  const {width,height}=canvas
+  ctx.clearRect(0,0,width,height)
+  for(const tile of tiles){
+   const t=Math.min(1,(state.progress-tile.start)/duration)
+   if(t<=0)continue
+   const growth=t*t*(3-2*t)
+   const {x,y,right,bottom}=tile
+   ctx.fillStyle=tile.color
+   if(tile.round){
+    const radius=(right-x)*growth/2
+    ctx.beginPath()
+    ctx.arc((x+right)/2,bottom-radius,radius,0,Math.PI*2)
+    ctx.fill()
+   }else{
+    const w=Math.round((right-x)*growth)
+    const h=Math.round((bottom-y)*growth)
+    ctx.fillRect(x+Math.floor((right-x-w)/2),bottom-h,w,h)
+   }
+  }
+ }
+ function measure(){
+  const box=wrap.getBoundingClientRect()
+  const ratio=Math.min(devicePixelRatio,2,4096/Math.max(1,box.width))
+  canvas.width=Math.round(box.width*ratio)
+  canvas.height=Math.round(box.height*ratio)
+  // Reuse the same rounded boundary on either side of every join.
+  const x=col=>Math.round((origin+(col-12)*61.44)*canvas.width/1440)
+  const y=row=>Math.round(row*canvas.height/5)
+  for(const tile of tiles){
+   tile.x=x(tile.col)
+   tile.right=x(tile.col+1)
+   tile.y=y(tile.row)
+   tile.bottom=y(tile.row+1)
+  }
+  render()
+ }
+ measure()
+ const tween=gsap.to(state,{progress:1,ease:'none',onUpdate:render,
+  scrollTrigger:{trigger:wrap,start:'top bottom',end:'center 28%',scrub:.6,onRefresh:measure}})
+ wrap.classList.add('ready')
+ return ()=>{tween.scrollTrigger?.kill();tween.kill();wrap.replaceWith(img)}
 }
-
-
 
 // Precompute a repeatable subdivision sequence for each glyph size.
 function glyphFrames(cols,rows,depth,seed){
