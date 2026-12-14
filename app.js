@@ -50,7 +50,7 @@ const stories = ["Интегрировали СМС-рассылки с SAS CR
 const stats = [['Лэтуаль','В 4 раза','Быстрее готовят рассылку —<br>30 минут вместо двух часов.'],['Ростелеком','99,8%','Уровень доставки сервисных<br>сообщений.'],['Уралсиб','До 3 секунд','Среднее время доставки кода<br>подтверждения.']]
 $('#cases .track').innerHTML = stories.map((s,i)=>{
  const n=i, [name,metric,detail]=stats[n]
- return `<button class="story" data-case="${n}"><img src="assets/brand${n}.png" alt="${name}"><span>${s}</span><h3>${metric}</h3><p>${detail}</p></button>`
+ return `<button class="story" data-case="${n}"><img src="assets/brand${n}.svg" alt="${name}"><span>${s}</span><h3>${metric}</h3><p>${detail}</p></button>`
 }).join('')
 // Show the next slide at the right edge, without adding a duplicate tab stop.
 function addPeek(track){
