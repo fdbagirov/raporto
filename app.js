@@ -111,6 +111,18 @@ $('ol').innerHTML = [
 ].map(([title,d],i)=>`<li data-step="${i+1}"><h3>${title}</h3><p>${d}</p></li>`).join('')
 const stepList=$('#steps ol')
 const steps=[...stepList.children]
+// Stop the sticky group at the last divider, excluding the line beneath it.
+// Layout offsets ignore the transient translation of the incoming text.
+const stepRail=$('#steps .step-rail')
+const lastStep=stepList.lastElementChild
+const lastCopy=lastStep.querySelector('p')
+function alignStepRail(){
+ const end=lastStep.offsetTop+lastCopy.offsetTop+lastCopy.offsetHeight
+ stepRail.style.height=end+'px'
+}
+alignStepRail()
+const stepLayout=new ResizeObserver(alignStepRail)
+for(const el of [stepList,lastStep.querySelector('h3'),lastCopy])stepLayout.observe(el)
 // Keep the line, markers and copy on a single reversible scroll position.
 const clampStep=value=>Math.max(0,Math.min(1,value))
 const easeStep=value=>{
