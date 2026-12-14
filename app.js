@@ -267,8 +267,7 @@ function pixelEdge(img){
   'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
  ]
  if(reverse)grid.reverse()
- // The signal moves outward from the yellow section. Interleave rows without
- // changing the order when the user reverses direction.
+ // Build outwards from the yellow edge. Below cases, play this list backwards.
  const tiles=[]
  for(let row=4;row>=0;row--){
   for(let col=0;col<grid[row].length;col++){
@@ -284,7 +283,8 @@ function pixelEdge(img){
  const state={progress:0}
  let visible=-1
  function render(){
-  const count=Math.min(tiles.length,Math.floor(state.progress*tiles.length/.92))
+  const progress=reverse?1-state.progress:state.progress
+  const count=Math.min(tiles.length,Math.floor(progress*tiles.length/.92))
   if(visible===count)return
   visible=count
   ctx.clearRect(0,0,canvas.width,canvas.height)
@@ -319,7 +319,8 @@ function pixelEdge(img){
  }
  measure()
  const tween=gsap.to(state,{progress:1,ease:'none',onUpdate:render,
-  scrollTrigger:{trigger:wrap,start:'top bottom',end:'center 28%',scrub:.6,onRefresh:measure}})
+  scrollTrigger:{trigger:wrap,start:reverse?'bottom 95%':'top bottom',
+   end:reverse?'top 4%':'center 28%',scrub:.6,onRefresh:measure}})
  wrap.classList.add('ready')
  return ()=>{tween.scrollTrigger?.kill();tween.kill();wrap.replaceWith(img)}
 }
