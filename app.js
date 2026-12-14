@@ -267,40 +267,36 @@ function pixelEdge(img){
   'vYy.Y.......YY....Y..vyV','.Y.YY.YY.YY..YYYYYYY..Y.'
  ]
  if(reverse)grid.reverse()
+ // The signal moves outward from the yellow section. Interleave rows without
+ // changing the order when the user reverses direction.
  const tiles=[]
- const duration=.24
  for(let row=4;row>=0;row--){
-  const columns=[]
   for(let col=0;col<grid[row].length;col++){
-   if(grid[row][col]!=='.')columns.push(col)
-  }
-  columns.forEach((col,i)=>{
    const symbol=grid[row][col]
-   // Overlap adjacent rows, keeping a stable left-to-right order within each.
-   const start=(4-row)*.15+.16*i/Math.max(1,columns.length-1)
-   tiles.push({col,row,start,round:symbol===symbol.toLowerCase(),
+   if(symbol==='.')continue
+   const phase=(col*13+row*7+col*row*3)%29
+   tiles.push({col,row,order:(reverse?row:4-row)*20+phase,
+    round:symbol===symbol.toLowerCase(),
     color:symbol.toUpperCase()==='Y'?'#ffb200':'#7d66fe'})
-  })
+  }
  }
+ tiles.sort((a,b)=>a.order-b.order)
  const state={progress:0}
+ let visible=-1
  function render(){
-  const {width,height}=canvas
-  ctx.clearRect(0,0,width,height)
-  for(const tile of tiles){
-   const t=Math.min(1,(state.progress-tile.start)/duration)
-   if(t<=0)continue
-   const growth=t*t*(3-2*t)
-   const {x,y,right,bottom}=tile
-   ctx.fillStyle=tile.color
-   if(tile.round){
-    const radius=(right-x)*growth/2
+  const count=Math.min(tiles.length,Math.floor(state.progress*tiles.length/.92))
+  if(visible===count)return
+  visible=count
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  for(let i=0;i<count;i++){
+   const {x,y,right,bottom,round,color}=tiles[i]
+   ctx.fillStyle=color
+   if(round){
     ctx.beginPath()
-    ctx.arc((x+right)/2,bottom-radius,radius,0,Math.PI*2)
+    ctx.arc((x+right)/2,(y+bottom)/2,Math.min(right-x,bottom-y)/2,0,Math.PI*2)
     ctx.fill()
    }else{
-    const w=Math.round((right-x)*growth)
-    const h=Math.round((bottom-y)*growth)
-    ctx.fillRect(x+Math.floor((right-x-w)/2),bottom-h,w,h)
+    ctx.fillRect(x,y,right-x,bottom-y)
    }
   }
  }
@@ -318,6 +314,7 @@ function pixelEdge(img){
    tile.y=y(tile.row)
    tile.bottom=y(tile.row+1)
   }
+  visible=-1
   render()
  }
  measure()
