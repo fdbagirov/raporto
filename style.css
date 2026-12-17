@@ -30,7 +30,8 @@ nav{position:absolute;left:50%;transform:translateX(-50%);background:var(--panel
 nav>a,nav>button,summary{display:block;padding:0.75rem 1.5rem;border-radius:2.5rem}
 summary{list-style:none}
 
-nav>*:hover,details[open]{background:#242424;border-radius:2.5rem}
+nav>a,nav>button,nav>details,nav summary{border-radius:.25rem}
+nav>*:hover,details[open]{background:#242424}
 aside{position:absolute;top:4rem;background:#1b1b1b;padding:0.75rem;border-radius:1rem}
 aside a{display:block;padding:0.625rem}
 .hero{position:absolute;bottom:2.5rem;left:var(--edge);right:var(--edge);align-items:flex-end}
@@ -461,7 +462,7 @@ header>a img{width:11.75rem}
 }
 
 /* Home interactions: invert the silhouette without changing the hit area. */
-:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button,nav > details) {
+:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button) {
   transition: opacity .2s, background-color .2s, transform .2s,
               border-radius .48s cubic-bezier(.37,0,.18,1);
 }
@@ -469,23 +470,22 @@ header>a img{width:11.75rem}
 .pill,.action { border-radius: 1.5rem; }
 .controls button { border-radius: 2px; --active-radius: 50%; }
 form .pill[type=submit] { border-radius: 1.75rem; }
-.news { --active-radius: 2rem; }
+.news { --active-radius: 1.5rem; }
 .primary { --active-radius: 1.5rem; }
-.card,.benefits button { --active-radius: 2.5rem; }
-.story { --active-radius: 3rem; }
+.card,.benefits button { --active-radius: 2rem; }
+.story { --active-radius: 2.5rem; }
 #security .card::before { transition: transform .48s cubic-bezier(.37,0,.18,1); }
 #security .card:is(:focus-visible,:active)::before { transform: translate(.625rem,.625rem); }
 .action::after,.blogcard::before,form .row button::before {
   transition: transform .22s, border-radius .48s cubic-bezier(.37,0,.18,1);
 }
-:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button):is(:focus-visible,:active),
-nav > details:has(> summary:is(:focus-visible,:active)) {
+:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button):is(:focus-visible,:active) {
   border-radius: var(--active-radius, .25rem);
 }
 .action:is(:focus-visible,:active)::after { border-radius: 50%; }
 :is(.blogcard,form .row button):is(:focus-visible,:active)::before { border-radius: .25rem; }
 @media (hover:hover) {
-  :is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button,nav > details):hover {
+  :is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button):hover {
     border-radius: var(--active-radius, .25rem);
   }
   #security .card:hover::before { transform: translate(.625rem,.625rem); }
