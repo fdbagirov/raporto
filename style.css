@@ -208,11 +208,7 @@ dialog p{font-size:1.125rem;line-height:1.42}
 .action:after,.story:after,.card:after{transition:transform .22s}
 @media(hover:hover){
 
- .primary:hover,form [type=submit]:hover,.product .action:hover,#security .action:hover{background:#ffcb4f}
- #cases .action:hover{background:#5236c5}
- .hero .white:hover,header .white:hover{background:#e2ddff}
- #security .card:hover,.controls button:hover,form .row button:hover,dialog button:hover{background:#343434}
- #cases .controls button:hover{background:#0003}
+ #security .card:hover,dialog button:hover{background:#343434}
  .story:hover{background:#00000018}
  .columns a:not(.primary):hover,.columns button:hover,.legal button:hover,aside a:hover,.docs button:hover,header .row button:hover{text-decoration:underline;text-underline-offset:0.25rem}
 }
@@ -468,7 +464,27 @@ header>a img{width:11.75rem}
 }
 /* Start at half the height so the radius changes visibly from frame one. */
 .pill,.action { border-radius: 1.5rem; }
-.controls button { border-radius: 2px; --active-radius: 50%; }
+.controls button { border-radius: .25rem; --active-radius: 50%; --button-over: #333; }
+#cases .controls button { background-color: #f0a800; --button-over: #d39400; }
+/* Figma Button/Main, Submit, External and Icon. The split arrow inherits the live fill. */
+.primary,.action,.pill { --button-over: #ffc02e; }
+#cases .action { --button-over: #715ce5; }
+.pill.white { --button-over: #e6e6e6; }
+form .row button.pill { --button-over: #3a3a3a; }
+form .row button::before {
+  width: 2.75rem; height: 2.75rem; right: .125rem; bottom: .125rem;
+  background: #171717;
+}
+:is(.primary,.action,.pill,.controls button) {
+  transition: background-color .48s cubic-bezier(.37,0,.18,1),
+              border-radius .48s cubic-bezier(.37,0,.18,1);
+}
+:is(.primary,.action,.pill,.controls button,#cases .action):is(:focus-visible,:active) {
+  background-color: var(--button-over);
+}
+@media (hover:hover) {
+  :is(.primary,.action,.pill,.controls button,#cases .action):hover { background-color: var(--button-over); }
+}
 form .pill[type=submit] { border-radius: 1.75rem; }
 .news { --active-radius: 1.5rem; }
 .primary { --active-radius: 1.5rem; }
