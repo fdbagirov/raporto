@@ -459,3 +459,27 @@ header>a img{width:11.75rem}
  #cases .track{max-width:min(90cqw,90rem)}
  #blog .track{max-width:calc(min(90cqw,90rem) - 12.75rem)}
 }
+
+/* Home interactions: invert the silhouette without changing the hit area. */
+:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button,nav > details) {
+  transition: opacity .2s, background-color .2s, transform .2s,
+              border-radius .24s cubic-bezier(.22,.7,.25,1);
+}
+.primary,.news { --active-radius: .75rem; }
+.card,.story,.benefits button { --active-radius: 1rem; }
+.action::after,.blogcard::before,form .row button::before {
+  transition: transform .22s, border-radius .24s cubic-bezier(.22,.7,.25,1);
+}
+:is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button):is(:focus-visible,:active),
+nav > details:has(> summary:is(:focus-visible,:active)) {
+  border-radius: var(--active-radius, 0px);
+}
+.action:is(:focus-visible,:active)::after { border-radius: .75rem; }
+:is(.blogcard,form .row button):is(:focus-visible,:active)::before { border-radius: 0; }
+@media (hover:hover) {
+  :is(.pill,.primary,.action,.controls button,dialog button,.blogcard,.news,.card,.story,.benefits button,nav > a,nav > button,nav > details):hover {
+    border-radius: var(--active-radius, 0px);
+  }
+  .action:hover::after { border-radius: .75rem; }
+  :is(.blogcard,form .row button):hover::before { border-radius: 0; }
+}
