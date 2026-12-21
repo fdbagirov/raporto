@@ -561,94 +561,71 @@ function setupMotion(){
 }
 if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
 
-// Scroll drives each illustration. Crossing a segment boundary cues the word masks.
+// One persistent set of tiles. The seam opens at the top of the grid.
 function platformShowcase(){
  const root=$('#about')
  const titles=[...root.querySelectorAll('h3')]
- const views=[...root.querySelectorAll('.scenes svg')]
  const bars=[...root.querySelectorAll('.meter b')]
- const words=titles.map(title=>{
-  title.setAttribute('aria-label',[...title.childNodes].map(n=>n.nodeName==='BR'?' ':n.textContent).join(''))
-  for(const node of [...title.childNodes]){
-   if(node.nodeType!==3)continue
-   const parts=node.textContent.split(' ').map((word,i)=>{
-    const mask=document.createElement('span')
-    mask.className='mask'
-    const inner=document.createElement('span')
-    inner.className='word'
-    inner.textContent=word
-    mask.append(inner)
-    return i?[' ',mask]:[mask]
-   })
-   node.replaceWith(...parts.flat())
+ const group=root.querySelector('.particles'),brand=root.querySelector('.brand')
+ const PI=Math.PI, clamp=x=>Math.max(0,Math.min(1,x))
+ const ease=x=>.5-.5*Math.cos(PI*clamp(x))
+ const mix=(a,b,t)=>a+(b-a)*t
+ const tiles=[]
+ for(const ring of [1,2]){
+  const points=[]
+  for(let y=-ring;y<=ring;y++)for(let x=-ring;x<=ring;x++){
+   if(Math.max(Math.abs(x),Math.abs(y))!==ring)continue
+   const angle=(Math.atan2(y,x)+2.5*PI)%(2*PI)
+   points.push({angle,r:82*Math.hypot(x,y)})
   }
-  return [...title.querySelectorAll('.word')]
- })
- const marker=root.querySelector('.traveller'),cells=root.querySelectorAll('[data-cell]')
- const orbit=root.querySelector('.orbit'),runners=root.querySelectorAll('.runner')
- const path=[4,3,8,7,12,11,16,15,20]
- const clamp=x=>Math.max(0,Math.min(1,x))
- const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
- function draw(i,p){
-  if(i===0){
-   const step=p*8
-   const a=path[Math.floor(step)],b=path[Math.ceil(step)],u=ease(step%1)
-   const x=62.265*((a%5)*(1-u)+(b%5)*u)
-   const y=62.265*(Math.floor(a/5)*(1-u)+Math.floor(b/5)*u)
-   marker.setAttribute('transform',`translate(${x} ${y})`)
-   for(const cell of cells){
-    const j=+cell.dataset.cell
-    cell.setAttribute('rx',27.455*(1-ease((step-j+.26)/.26)))
-   }
-  }else if(i===1){
-   orbit.setAttribute('transform',`rotate(${180*ease(p)} 329 266.5)`)
-  }else{
-   // Invert the x coordinate of Figma's cubic-bezier(.25,0,.75,1).
-   let u=p
-   for(let j=0;j<4;j++)u-=(u*(.75+u*(.75-.5*u))-p)/(.75+1.5*u*(1-u))
-   const x=140*u*u*(3-2*u)-70
-   for(const body of runners)body.setAttribute('transform',`translate(${x} ${.75*(Math.cos(4*Math.PI*p)-1)})`)
-  }
- }
- let active=-1
- const easing='cubic-bezier(.65,0,.35,1)'
- function select(next){
-  const prev=active
-  active=next
-  const animate=!reduced.matches&&prev>=0&&Math.abs(next-prev)===1&&
-   !views[prev].getAnimations().some(a=>a.playState==='running')
-  titles.forEach((title,i)=>{
-   const view=views[i],selected=i===next
-   const switching=animate&&(selected||i===prev)
-   title.setAttribute('aria-hidden',String(!selected))
-   bars[i].classList.toggle('current',selected)
-   for(const el of [view,...words[i]])el.getAnimations().forEach(a=>a.cancel())
-   title.style.visibility=view.style.visibility=selected||switching?'visible':'hidden'
-   if(!switching)return
-   words[i].forEach((word,k)=>{
-    word.animate([
-     {transform:selected?'translateY(105%)':'translateY(0)'},
-     {transform:selected?'translateY(0)':'translateY(-105%)'}
-    ],{duration:350,delay:k*10+(selected?100:0),easing,fill:'both'})
-   })
-   // Exchange scenes in place so the artwork never flies across the panel.
-   const fade=view.animate(selected?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],
-    {duration:420,delay:selected?140:0,easing:'cubic-bezier(.42,0,.58,1)',fill:'both'})
-   fade.onfinish=()=>{
-    if(fade.playState!=='finished')return
-    if(active!==i)title.style.visibility=view.style.visibility='hidden'
-    fade.cancel()
-   }
+  points.sort((a,b)=>a.angle-b.angle).forEach(({angle,r},i)=>{
+   const el=document.createElementNS('http://www.w3.org/2000/svg','rect')
+   group.append(el)
+   tiles.push({el,outer:ring===2,angle,r,u:(i+.5)/points.length})
   })
  }
+ const palette=[[255,224,138],[255,178,0],[125,102,254]]
+ function colour(x,y,t){
+  const k=clamp((x+y+240)/500)*2
+  const i=k<1?0:1
+  return 'rgb('+palette[1].map((v,c)=>Math.round(mix(v,mix(palette[i][c],palette[i+1][c],k-i),t))).join(',')+')'
+ }
+ function draw(a,b){
+  const cy=275+100*ease((a-.6)/.4)*(1-ease(b/.36))
+  brand.setAttribute('transform','translate(275 '+cy+')')
+  brand.firstElementChild.setAttribute('rx',36*(1-a))
+  for(const {el,outer,angle,r,u} of tiles){
+   const turn=outer?a+b:ease(a)+ease(b)
+   const theta=-PI/2+PI*turn+mix(angle,PI*(.5+u),a)+PI*(u-.5)*b
+   const radius=mix(r,outer?239:128,a)+((outer?166:93)-(outer?239:128))*b
+   const x=radius*Math.cos(theta),y=radius*Math.sin(theta)
+   const size=mix(72,outer?44:46,a)+(outer?19.23:23)*b-6*Math.sin(PI*a)-3*Math.sin(PI*b)
+   el.setAttribute('x',275+x-size/2)
+   el.setAttribute('y',cy+y-size/2)
+   el.setAttribute('width',size)
+   el.setAttribute('height',size)
+   el.setAttribute('rx',size*.5*ease(a*12))
+   el.setAttribute('fill',colour(x,y,a))
+  }
+ }
+ let last=-1
  function update(progress){
-  const pos=clamp(progress)*titles.length
-  const next=Math.min(titles.length-1,Math.floor(pos))
-  if(active!==next)select(next)
-  bars.forEach((bar,i)=>{
-   const p=clamp(pos-i)
-   bar.firstElementChild.style.transform='scaleX('+p+')'
-   draw(i,reduced.matches?[0,0,.5][i]:p)
+  const p=clamp(progress)
+  if(p===last)return
+  last=p
+  const current=Math.min(2,Math.floor(p*3))
+  const a=reduced.matches?Number(current>0):ease((p-.14)/.31)
+  const b=reduced.matches?Number(current>1):ease((p-.55)/.31)
+  draw(a,b)
+  titles.forEach((title,i)=>{
+   const delta=reduced.matches?current-i:ease((p-.29)/.085)+ease((p-.625)/.085)-i
+   const opacity=clamp(1-2*Math.abs(delta))
+   title.style.visibility=opacity?'visible':'hidden'
+   title.style.opacity=opacity
+   title.style.transform='translateY('+(-delta*24)+'px)'
+   title.setAttribute('aria-hidden',String(i!==current))
+   bars[i].classList.toggle('current',i===current)
+   bars[i].firstElementChild.style.transform='scaleX('+clamp(3*p-i)+')'
   })
  }
  function measure(){
@@ -663,6 +640,6 @@ function platformShowcase(){
   addEventListener('scroll',measure,{passive:true})
   addEventListener('resize',measure)
  }
- reduced.addEventListener('change',()=>{active=-1;measure()})
+ reduced.addEventListener('change',()=>{last=-1;measure()})
 }
 platformShowcase()
