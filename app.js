@@ -591,15 +591,19 @@ function platformShowcase(){
   return 'rgb('+palette[1].map((v,c)=>Math.round(mix(v,mix(palette[i][c],palette[i+1][c],k-i),t))).join(',')+')'
  }
  function draw(a,b){
-  const cy=275+100*ease((a-.6)/.4)*(1-ease(b/.36))
+  const cy=275+76*ease((a-.5)/.5)*(1-b)
   brand.setAttribute('transform','translate(275 '+cy+')')
   brand.firstElementChild.setAttribute('rx',36*(1-a))
   for(const {el,outer,angle,r,u} of tiles){
-   const turn=outer?a+b:ease(a)+ease(b)
-   const theta=-PI/2+PI*turn+mix(angle,PI*(.5+u),a)+PI*(u-.5)*b
-   const radius=mix(r,outer?239:128,a)+((outer?166:93)-(outer?239:128))*b
+   // Keep the pitch and diameters fixed as the leading edge sweeps around.
+   const theta=-PI/2+1.5*PI*a+mix(angle,2*PI*u,a)+PI*b
+   const radius=mix(r,outer?166:93,a)
    const x=radius*Math.cos(theta),y=radius*Math.sin(theta)
-   const size=mix(72,outer?44:46,a)+(outer?19.23:23)*b-6*Math.sin(PI*a)-3*Math.sin(PI*b)
+   const size=mix(72,outer?63.23:69,a)
+   const tail=2*(1-u)
+   const hide=ease((a-.23-.54*tail)/.22)
+   const reveal=ease((b-.88*tail+.025)/.105)
+   el.setAttribute('opacity',u<.5?1:1-hide*(1-reveal))
    el.setAttribute('x',275+x-size/2)
    el.setAttribute('y',cy+y-size/2)
    el.setAttribute('width',size)
