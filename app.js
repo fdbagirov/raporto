@@ -593,7 +593,6 @@ function platformShowcase(){
  function draw(a,b){
   const cy=275+76*ease((a-.5)/.5)*(1-b)
   brand.setAttribute('transform','translate(275 '+cy+')')
-  brand.firstElementChild.setAttribute('rx',36*(1-a))
   for(const {el,outer,angle,r,u} of tiles){
    // Keep the pitch and diameters fixed as the leading edge sweeps around.
    const theta=-PI/2+1.5*PI*a+mix(angle,2*PI*u,a)+PI*b
