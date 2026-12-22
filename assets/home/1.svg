@@ -1,0 +1,15 @@
+<svg width="107" height="80" viewBox="0 0 107 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.78665 9.35895C5.59423 8.01623 6.52673 6.77174 7.86945 6.57931L46.1611 1.09168C47.5038 0.899254 48.7483 1.83175 48.9408 3.17448L58.6094 70.6408C58.8019 71.9835 57.8694 73.228 56.5266 73.4204L18.235 78.908C16.8923 79.1005 15.6478 78.168 15.4553 76.8252L5.78665 9.35895Z" fill="url(#paint0_linear_2246_2251)"/>
+<circle cx="10.7727" cy="10.9259" r="2.25722" fill="#080808"/>
+<rect x="28.955" y="39.4141" width="68.0819" height="24.7571" rx="2.78517" fill="#D1D6D1"/>
+<rect x="25.0867" y="21.6191" width="75.8185" height="38.6829" rx="3.09463" fill="white"/>
+<rect x="29.7287" y="45.2832" width="51.8351" height="2.32097" rx="1.16049" fill="#D2D3D3"/>
+<rect x="29.7287" y="50.5391" width="34.8146" height="2.32097" rx="1.16049" fill="#D2D3D3"/>
+<rect x="29.7287" y="25.6465" width="14.1223" height="14.1223" rx="7.06116" fill="#D2D3D3"/>
+<defs>
+<linearGradient id="paint0_linear_2246_2251" x1="25.4736" y1="2.81403" x2="45.2791" y2="87.1998" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7D66FE"/>
+<stop offset="1" stop-color="#7D66FE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

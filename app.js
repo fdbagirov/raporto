@@ -1,50 +1,47 @@
 const $ = s => document.querySelector(s)
-const products = [
- ['SMS','Рассылки и коды входа без приложения'],
- ['Push (RPNS)','Сервисные и рекламные push в приложении'],
- ['Telegram Gateway','Коды входа и регистрации в Telegram'],
- ['Flash call','Подтверждение номера по последним цифрам звонка'],
- ['Уведомления VK','Статусы заказов, платежи и записи во ВКонтакте'],
- ['MAds','Запуск и оплата кампаний в одном кабинете'],
- ['Мобильная реклама','SMS-реклама по данным мобильных операторов'],
- ['Telegram Ads','Реклама в Telegram по данным Telegram и МТС'],
- ['VK Реклама','Реклама в сервисах VK с сопровождением'],
- ['Яндекс Директ','Реклама в поиске и рекламной сети Яндекса'],
- ['Короткий номер','Двусторонние SMS: опросы и ответы клиентов'],
- ['HLR-сервис','Проверка номеров перед рассылкой'],
- ['Аналитика<br>данных ОФД','Анализ покупок по данным кассовых чеков']
-]
-const card = ([title, description]) => `<button class="card"><span>${title}</span><p>${description}</p></button>`
-const categories = [
- ['Коммуникация<br>с клиентами и авторизация','<strong>Сервисные и транзакционные<br>уведомления,</strong> маркетинговые<br>коммуникации и подтверждение номеров'],
- ['Привлечение клиентов<br>и монетизация аудитории','Сервисные и транзакционные уведомления,<br><strong>маркетинговые коммуникации</strong><br>и подтверждение номеров телефонов'],
- ['Усилить работу других<br>продуктов Рапорто','<strong>Двусторонняя SMS-коммуникация,</strong><br>проверка номеров и аналитика<br>данных ОФД.']
-]
-$('#products').innerHTML = categories.map(([title,desc],i)=>`
-<section class="product" id="p${i+1}">
- <div class="dots">${'<i></i>'.repeat(i+1)}</div>
- <h2><em>0${i+1}</em>${title}</h2>
- <div class="caption"><small>Прямой канал к клиенту</small><p>${desc}</p></div>
- <div class="cards">${products.slice(i*5,i*5+5).map(([name,d],k)=>`<button class="card"><img width="128" height="96" src="assets/product-${5*i+k}.svg" alt=""><span>${name}</span><p>${d}</p></button>`).join('')}</div>
- <button class="action">Смотреть все</button>
-</section>`).join('')
-$('#security .cards').innerHTML = [
- ['Проверяем трафик','Определяем источник и сообщаем о подозрительном трафике.'],
- ['Обрабатываем<br>на своей платформе','Храним данные в защищённых дата-центрах по России.'],
- ['Передаём оператору<br>напрямую','Отправляем сообщения без посредников.'],
- ['Держим запасные каналы','Автоматически включаем резервный маршрут.'],
- ['Доводим до клиента','Подключаем СМС, мессенджер или push.']
-].map(card).join('')
-// Sample dates for the desktop prototype.
 const posts = [
- {date:'12 НОЯБРЯ',tag:'МАРШРУТИЗАЦИЯ',title:'Что происходит, если основной канал недоступен',text:'Резервный маршрут позволяет доставить сообщение через другой канал. Например, если push недоступен, можно отправить СМС.'},
- {date:'8 НОЯБРЯ',tag:'FLASH CALL',title:'Как подтвердить номер звонком',text:'Flash call позволяет подтвердить номер телефона с помощью входящего звонка.'},
- {date:'5 НОЯБРЯ',tag:'PUSH',title:'Когда использовать push',text:'Push подходит для уведомлений о событиях в приложении и для возвращения пользователей.'},
- {date:'30 ОКТЯБРЯ',tag:'TELEGRAM',title:'Как отправить код в Telegram',text:'Telegram Gateway позволяет передать код подтверждения в мессенджер.'},
- {date:'24 ОКТЯБРЯ',tag:'ВКОНТАКТЕ',title:'Как сообщать об оплате во ВКонтакте',text:'Сервисные сообщения позволяют уведомить клиента об оплате или изменении статуса заказа.'},
- {date:'21 ОКТЯБРЯ',tag:'СМС',title:'Для чего нужен короткий номер',text:'На короткий номер клиенты могут отправлять ответные СМС.'},
- {date:'16 ОКТЯБРЯ',tag:'HLR',title:'Как проверить актуальность номера',text:'HLR-сервис помогает проверить мобильные номера перед отправкой сообщений.'},
- {date:'10 ОКТЯБРЯ',tag:'АНАЛИТИКА',title:'Что показывает отчёт о доставке',text:'В личном кабинете можно проверить статус отправки и расходы на сообщения.'}
+  {
+    "title": "В кабинете появились дашборды",
+    "date": "12 ДЕК",
+    "tag": "НОВОСТИ",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Как работает каскадная доставка",
+    "date": "28 НОЯ",
+    "tag": "ПРАКТИКА",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Вебинар о защите от фрода",
+    "date": "14 НОЯ",
+    "tag": "СОБЫТИЯ",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Как ритейл ускорил СМС-кампании",
+    "date": "30 ОКТ",
+    "tag": "КЕЙСЫ",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Что означают статусы доставки",
+    "date": "16 ОКТ",
+    "tag": "ГИД",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Новый резервный узел платформы",
+    "date": "25 СЕН",
+    "tag": "ПЛАТФОРМА",
+    "text": "Полная статья пока недоступна в демоверсии."
+  },
+  {
+    "title": "Как передать код через Telegram",
+    "date": "09 СЕН",
+    "tag": "РАЗБОР",
+    "text": "Полная статья пока недоступна в демоверсии."
+  }
 ]
 $('#blog .track').innerHTML=posts.map(({title,date,tag},i)=>
  `<button class="news" data-post="${i}"><small>${date}</small>${title}<small>${tag}</small></button>`
@@ -110,7 +107,7 @@ $('ol').innerHTML = [
  ['Заявка','Оставляете заявку на сайте'],
  ['Консультация','Менеджер связывается с вами<br>и обсуждает задачу'],
  ['Подключение','Настраиваем нужные каналы: по API<br>или через веб-интерфейс'],
- ['Запуск и сопровождение','Вы начинаете отправку, менеджер рядом']
+ ['Запуск и сопровождение','Запускаете кампанию при поддержке менеджера']
 ].map(([title,d],i)=>`<li data-step="${i+1}"><h3>${title}</h3><p>${d}</p></li>`).join('')
 const stepList=$('#steps ol')
 const steps=[...stepList.children]
@@ -169,7 +166,7 @@ window.addEventListener('scroll',highlight,{passive:true})
 window.addEventListener('resize',highlight)
 window.addEventListener('load',highlight)
 $('.benefits').innerHTML = [
- ['Личный кабинет','Отчёты и дашборды: что отправлено, что нет, сколько потрачено'],
+ ['Личный кабинет','Баланс, кампании и отчёты по четырём направлениям в одном месте'],
  ['Персональный<br>менеджер','Закреплён за вашей компанией'],
  ['Академия<br>Рапорто','Научим работать с продуктами']
 ].map(([t,d],i)=>`<button><img height="48" src="assets/icon${i}.png" alt=""><span>${t}</span><p>${d}</p></button>`).join('')
@@ -210,9 +207,9 @@ document.addEventListener('click',e=>{
   return show(title,text,true)
  }
  if(b.matches('.blogcard'))return show('Все статьи',posts.map(post=>post.title).join('\n'))
- if(b.matches('.product .action'))return show('Все продукты',products.map(p=>p[0].replace('<br>',' ')).join('\n'),true)
+ if(b.matches('.product .action'))return show('Все продукты',[...document.querySelectorAll('#products .card span')].map(p=>p.textContent).join('\n'),true)
  if(b.matches('#cases .action'))return show('Все кейсы',stats.map(s=>s.slice(0,2).join(' — ')).join('\n'))
- if(b.matches('#security .action'))return show('Инфраструктура',[...document.querySelectorAll('#security .card p')].map(p=>p.innerText).join('\n'),true)
+ if(b.matches('#security .action'))return show('Безопасность',[...document.querySelectorAll('#security .card p')].map(p=>p.innerText).join('\n'),true)
  show(b.innerText.replace('↗',''),'Для этого раздела пока нет отдельной страницы в демоверсии.')
 })
 $('form').onsubmit=e=>{
@@ -248,12 +245,7 @@ function animateWave(){
    const y=envelope*(30*Math.sin(phase-i*.43)+5*Math.sin(2*phase-i*.62))
    if(y>0)ctx.drawImage(source,left,0,width,1,left,0,width,Math.ceil(y)+1)
    ctx.drawImage(source,left,0,width,833,left,y,width,833)
-   if(i===0){
-    ctx.fillStyle='#745aff'
-    ctx.beginPath()
-    ctx.ellipse(39,357+y,44,8,0,0,tau)
-    ctx.fill()
-   }
+
   }
  }
  function tick(now){
@@ -279,7 +271,7 @@ function animateWave(){
    sync()
   }).observe(home)
  }
- source.src='assets/wave.png'
+ source.src='assets/home/32.svg'
 }
 animateWave()
 
@@ -500,12 +492,12 @@ function dotTitle(title){
 function setupMotion(){
  gsap.registerPlugin(ScrollTrigger)
  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
-  const lenis=new Lenis({lerp:.115,anchors:true,prevent:el=>el.tagName==='DIALOG'})
+  const lenis=window.Lenis && new Lenis({lerp:.115,anchors:true,prevent:el=>el.tagName==='DIALOG'})
   const tick=t=>lenis.raf(t*1000)
-  gsap.ticker.add(tick)
-  const refresh=()=>{lenis.resize();ScrollTrigger.refresh();highlight()}
+  if(lenis)gsap.ticker.add(tick)
+  const refresh=()=>{lenis?.resize();ScrollTrigger.refresh();highlight()}
   document.fonts.addEventListener('loadingdone',refresh)
-  lenis.on('scroll',ScrollTrigger.update)
+  lenis?.on('scroll',ScrollTrigger.update)
   const edges=gsap.utils.toArray('main>img').map(pixelEdge)
   const layers=gsap.utils.toArray('.product').map(section=>{
    const layer=document.createElement('div')
@@ -544,7 +536,7 @@ function setupMotion(){
   return ()=>{
    document.fonts.removeEventListener('loadingdone',refresh)
    gsap.ticker.remove(tick)
-   lenis.destroy()
+   lenis?.destroy()
    ScrollTrigger.removeEventListener('refreshInit',measure)
    layers.forEach(layer=>{
     const section=layer.firstElementChild
@@ -559,7 +551,7 @@ function setupMotion(){
   }
  })
 }
-if(window.gsap&&window.ScrollTrigger&&window.Lenis)setupMotion()
+if(window.gsap&&window.ScrollTrigger)setupMotion()
 
 // One persistent set of tiles. The seam opens at the top of the grid.
 function platformShowcase(){
@@ -576,7 +568,7 @@ function platformShowcase(){
   for(let y=-ring;y<=ring;y++)for(let x=-ring;x<=ring;x++){
    if(Math.max(Math.abs(x),Math.abs(y))!==ring)continue
    const angle=(Math.atan2(y,x)+2.5*PI)%(2*PI)
-   points.push({angle,r:82*Math.hypot(x,y)})
+   points.push({angle,r:61.75*Math.hypot(x,y)})
   }
   points.sort((a,b)=>a.angle-b.angle).forEach(({angle,r},i)=>{
    const el=document.createElementNS('http://www.w3.org/2000/svg','rect')
@@ -592,13 +584,13 @@ function platformShowcase(){
  }
  function draw(a,b){
   const cy=275+76*ease((a-.5)/.5)*(1-b)
-  brand.setAttribute('transform','translate(275 '+cy+')')
+  brand.setAttribute('transform',`translate(275 ${cy}) scale(${mix(.75,1,a)})`)
   for(const {el,outer,angle,r,u} of tiles){
    // Keep the pitch and diameters fixed as the leading edge sweeps around.
    const theta=-PI/2+1.5*PI*a+mix(angle,2*PI*u,a)+PI*b
    const radius=mix(r,outer?166:93,a)
    const x=radius*Math.cos(theta),y=radius*Math.sin(theta)
-   const size=mix(72,outer?63.23:69,a)
+   const size=mix(54,outer?63.23:69,a)
    const tail=2*(1-u)
    const hide=ease((a-.23-.54*tail)/.22)
    const reveal=ease((b-.88*tail+.025)/.105)
@@ -646,3 +638,12 @@ function platformShowcase(){
  reduced.addEventListener('change',()=>{last=-1;measure()})
 }
 platformShowcase()
+
+document.querySelectorAll('.ribbon').forEach(row=>{
+ const strip=row.firstElementChild
+ for(let i=0;i<2;i++){
+  const copy=strip.cloneNode(true)
+  copy.setAttribute('aria-hidden','true')
+  row.append(copy)
+ }
+})
